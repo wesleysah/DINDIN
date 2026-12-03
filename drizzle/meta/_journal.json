@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1792023030447,
+      "tag": "0000_abnormal_stardust",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1792023055641,
+      "tag": "0001_robust_living_mummy",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1792026667340,
+      "tag": "0002_fuzzy_avengers",
+      "breakpoints": true
+    }
+  ]
+}

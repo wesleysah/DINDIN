@@ -1,0 +1,1 @@
+ALTER TABLE `ledger` ADD `applied_imports` text DEFAULT '[]' NOT NULL;
