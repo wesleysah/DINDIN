@@ -16,6 +16,7 @@ LOGO = re.search(r'<div class="brand"><img src="([^"]+)"', s).group(1)
 ICONS = {
     'eye': '<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',
     'eyeoff': '<path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="m2 2 20 20"/>',
+    'upload': '<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
     'download': '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
     'up': '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
     'down': '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
@@ -55,6 +56,8 @@ s = swap(s, '<div class="top">', '<div class="banner"', f'''<div class="top">
     <div class="top-acts">
       <button class="ibtn" data-act="eye" id="eye" aria-label="Ocultar valores" aria-pressed="false">{I('eye')}</button>
       <button class="ibtn" id="backup-cloud" aria-label="Baixar backup" title="Baixar backup">{I('download')}</button>
+      <button class="ibtn" id="restore-btn" aria-label="Restaurar backup" title="Restaurar backup">{I('upload')}</button>
+      <input type="file" id="restore-file" accept="application/json,.json" hidden>
     </div>
   </div>
   ''', 'topo')
@@ -360,7 +363,21 @@ s = rep(s, "  else if(act==='new') {",
 s = rep(s, "function closeSheets(){ $('scrim').hidden=true; $('sheet').hidden=true; $('catsheet').hidden=true; $('clisheet').hidden=true; $('paymentsheet').hidden=true; }",
         "function closeSheets(){ $('scrim').hidden=true; $('sheet').hidden=true; $('catsheet').hidden=true; $('clisheet').hidden=true; $('paymentsheet').hidden=true; $('voicesheet').hidden=true; stopVoice(); }", 'fechar voz')
 
-s = rep(s, "boot();\n})();", r'''/* ---------- ocultar valores e arrastar pop-up para fechar (só visual) ---------- */
+s = rep(s, "boot();\n})();", r'''/* ---------- restaurar backup: lê o arquivo baixado pelo botão Backup e grava igual a um salvamento normal ---------- */
+$('restore-btn').addEventListener('click',()=>{ $('restore-file').value=''; $('restore-file').click(); });
+$('restore-file').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0]; if(!f)return;
+  let o; try{ o=JSON.parse(await f.text()); }catch(_){ toast('Esse arquivo não é um backup do DinDin.'); return; }
+  if(o&&o.data&&o.data.lanc) o=o.data;
+  const ok=k=>o&&o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k]);
+  if(!['lanc','fixas','clientes'].every(ok)){ toast('Esse arquivo não é um backup do DinDin.'); return; }
+  const n=Object.keys(o.lanc).length, nf=Object.keys(o.fixas).length;
+  if(!confirm('Restaurar o backup "'+f.name+'"?\n\n'+n+' lançamentos e '+nf+' despesas fixas vão SUBSTITUIR todos os dados atuais.\n\nOs dados atuais ficam guardados no servidor como cópia de segurança.')) return;
+  await saveQueue;
+  try{ await cloudLoad(); }catch(_){ toast('Sem conexão. Tente de novo.'); return; }
+  run(async()=>{ hydrate({lanc:o.lanc,fixas:o.fixas,cats:o.cats||null,clientes:o.clientes}); },'Backup restaurado: '+n+' lançamentos');
+});
+/* ---------- ocultar valores e arrastar pop-up para fechar (só visual) ---------- */
 function setHide(on){
   document.documentElement.classList.toggle('hidev',on);
   const b=$('eye'); b.setAttribute('aria-pressed',on); b.setAttribute('aria-label',on?'Mostrar valores':'Ocultar valores'); b.innerHTML=on?ICON_EYEOFF:ICON_EYE;

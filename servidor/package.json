@@ -1,0 +1,15 @@
+{
+  "name": "dindin-pessoal",
+  "version": "2.0.0",
+  "private": true,
+  "description": "DinDin Pessoal: controle financeiro, servidor para a Hostinger",
+  "type": "module",
+  "main": "server.mjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "senha": "node criar-senha.mjs"
+  }
+}

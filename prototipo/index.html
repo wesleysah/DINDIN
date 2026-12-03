@@ -576,6 +576,8 @@ tr.sel td{background:var(--accent-soft)}
     <div class="top-acts">
       <button class="ibtn" data-act="eye" id="eye" aria-label="Ocultar valores" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button class="ibtn" id="backup-cloud" aria-label="Baixar backup" title="Baixar backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg></button>
+      <button class="ibtn" id="restore-btn" aria-label="Restaurar backup" title="Restaurar backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg></button>
+      <input type="file" id="restore-file" accept="application/json,.json" hidden>
     </div>
   </div>
   <div class="banner" id="banner" hidden></div>
@@ -1574,6 +1576,20 @@ $('cl-cnpjs').addEventListener('input',e=>{ const i=e.target.dataset.ci,f=e.targ
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('scrim').hidden) closeSheets();});
 
 $('backup-cloud').addEventListener('click',async()=>{await saveQueue;try{await cloudLoad();const blob=new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='dindin-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch{toast('Não foi possível gerar o backup. Confira a conexão.');}});
+/* ---------- restaurar backup: lê o arquivo baixado pelo botão Backup e grava igual a um salvamento normal ---------- */
+$('restore-btn').addEventListener('click',()=>{ $('restore-file').value=''; $('restore-file').click(); });
+$('restore-file').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0]; if(!f)return;
+  let o; try{ o=JSON.parse(await f.text()); }catch(_){ toast('Esse arquivo não é um backup do DinDin.'); return; }
+  if(o&&o.data&&o.data.lanc) o=o.data;
+  const ok=k=>o&&o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k]);
+  if(!['lanc','fixas','clientes'].every(ok)){ toast('Esse arquivo não é um backup do DinDin.'); return; }
+  const n=Object.keys(o.lanc).length, nf=Object.keys(o.fixas).length;
+  if(!confirm('Restaurar o backup "'+f.name+'"?\n\n'+n+' lançamentos e '+nf+' despesas fixas vão SUBSTITUIR todos os dados atuais.\n\nOs dados atuais ficam guardados no servidor como cópia de segurança.')) return;
+  await saveQueue;
+  try{ await cloudLoad(); }catch(_){ toast('Sem conexão. Tente de novo.'); return; }
+  run(async()=>{ hydrate({lanc:o.lanc,fixas:o.fixas,cats:o.cats||null,clientes:o.clientes}); },'Backup restaurado: '+n+' lançamentos');
+});
 /* ---------- ocultar valores e arrastar pop-up para fechar (só visual) ---------- */
 function setHide(on){
   document.documentElement.classList.toggle('hidev',on);

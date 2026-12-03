@@ -19,3 +19,11 @@ with tempfile.TemporaryDirectory() as tmp:
 open(os.path.join(APP, 'app', 'screen.ts'), 'w', encoding='utf-8', newline='\n').write(
     'export const screen = ' + json.dumps(novo, ensure_ascii=False) + ';\n')
 print('app/screen.ts gerado')
+
+# Versão para a Hostinger (servidor/tela.html): igual, mais uma linha que leva para o login quando a sessão expira.
+SESSAO = ('<script>(()=>{const f=window.fetch;window.fetch=async(...a)=>{const r=await f(...a);'
+          "if(r.status===401&&String(a[0]).startsWith('/api/'))location.href='/entrar';return r;};})();</script>\n")
+assert novo.count('</head>') == 1
+open(os.path.join(APP, 'servidor', 'tela.html'), 'w', encoding='utf-8', newline='\n').write(
+    novo.replace('</head>', SESSAO + '</head>'))
+print('servidor/tela.html gerado')
