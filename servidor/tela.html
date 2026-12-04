@@ -1614,31 +1614,44 @@ try{ if(localStorage.getItem('dindin-ocultar')==='1') setHide(true); }catch(_){}
    Ouve a frase (reconhecimento de fala do próprio navegador, em pt-BR), entende tipo, valor,
    nome, data e categoria, e ABRE O FORMULÁRIO PREENCHIDO. Nada é salvo sem tocar em Salvar. */
 const SRec=window.SpeechRecognition||window.webkitSpeechRecognition;
-let vRec=null, vListening=false;
+/* No iPhone, com o DinDin aberto pela tela inicial, o reconhecimento do navegador não funciona:
+   nesse caso (e quando ele falhar neste aparelho) usa o microfone do próprio teclado. */
+const V_IOS_APP=window.navigator.standalone===true;
+const V_TECLADO='Toque no campo abaixo e use o microfone do teclado';
+let vRec=null, vListening=false, vFalhou=false, vErro='', vInicio=0;
+const vTemVoz=()=>!!SRec&&!V_IOS_APP&&!vFalhou;
+function vModoTeclado(msg){ vFalhou=true; $('v-status').textContent=msg||V_TECLADO; }
 function openVoice(){
   closeSheets();
   $('v-text').value='';
-  $('v-status').textContent=SRec?'Toque no microfone e fale':'Toque no campo abaixo e use o microfone do teclado';
+  $('v-status').textContent=vTemVoz()?'Toque no microfone e fale':V_TECLADO;
   $('scrim').hidden=false; $('voicesheet').hidden=false;
-  if(SRec) startVoice(); else setTimeout(()=>$('v-text').focus(),60);
+  if(vTemVoz()) startVoice(); else setTimeout(()=>$('v-text').focus(),60);
 }
 function startVoice(){
-  if(!SRec||vListening) return;
-  try{ vRec=new SRec(); }catch(_){ return; }
+  if(vListening) return;
+  if(!vTemVoz()){ $('v-status').textContent=V_TECLADO; $('v-text').focus(); return; }
+  try{ vRec=new SRec(); }catch(_){ vModoTeclado(); return; }
   vRec.lang='pt-BR'; vRec.interimResults=true; vRec.continuous=false; vRec.maxAlternatives=1;
+  vErro='';
   vRec.onresult=e=>{ let t=''; for(const r of e.results) t+=r[0].transcript; $('v-text').value=t; };
   vRec.onerror=e=>{
-    $('v-status').textContent=(e.error==='not-allowed'||e.error==='service-not-allowed')?'Libere o microfone para o DinDin e tente de novo.'
-      :e.error==='no-speech'?'Não ouvi nada. Toque no microfone e fale.':'Não consegui ouvir. Tente de novo ou escreva.';
+    vErro=e.error||'erro';
+    if(vErro==='aborted') return;
+    if(vErro==='not-allowed') $('v-status').textContent='O microfone está bloqueado. Libere o microfone para este site (no cadeado ao lado do endereço) e toque no microfone de novo.';
+    else if(vErro==='no-speech') $('v-status').textContent='Não ouvi nada. Toque no microfone e fale perto do celular.';
+    else vModoTeclado('O microfone do site não funcionou neste aparelho. '+V_TECLADO+'.');
   };
   vRec.onend=()=>{
     vListening=false; $('v-box').classList.remove('listening');
     if($('voicesheet').hidden) return;
-    if($('v-text').value.trim()) useVoice();
-    else if($('v-status').textContent==='Ouvindo...') $('v-status').textContent='Toque no microfone e fale';
+    if($('v-text').value.trim()){ useVoice(); return; }
+    /* Terminou na hora, sem ouvir nada e sem dizer o motivo: este navegador não está ouvindo. */
+    if(!vErro&&Date.now()-vInicio<1500) vModoTeclado('O microfone do site não funcionou neste aparelho. '+V_TECLADO+'.');
+    else if(!vErro) $('v-status').textContent='Não ouvi nada. Toque no microfone e fale perto do celular.';
   };
-  vListening=true; $('v-box').classList.add('listening'); $('v-status').textContent='Ouvindo...';
-  try{ vRec.start(); }catch(_){ vListening=false; $('v-box').classList.remove('listening'); }
+  vListening=true; vInicio=Date.now(); $('v-box').classList.add('listening'); $('v-status').textContent='Ouvindo...';
+  try{ vRec.start(); }catch(_){ vListening=false; $('v-box').classList.remove('listening'); vModoTeclado(); }
 }
 function stopVoice(){
   if(vRec&&vListening){ try{ vRec.abort(); }catch(_){} }
