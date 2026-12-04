@@ -32,12 +32,22 @@ button:active{transform:scale(.98)}
   <div class="logo" aria-hidden="true">DIN<br>DIN</div>
   <h1>DinDin Pessoal</h1>
   <p class="sub">Suas finanças, só para você.</p>
-  <form method="post" action="/entrar">
+  <form method="post" action="/entrar" id="f">
     <!--AVISO-->
+    <label for="usuario">Usuário</label>
+    <input id="usuario" name="usuario" value="{{USUARIO}}" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
     <label for="senha">Senha</label>
-    <input id="senha" name="senha" type="password" autocomplete="current-password" required autofocus>
+    <input id="senha" name="senha" type="password" autocomplete="current-password" required>
     <button type="submit">Entrar</button>
   </form>
 </main>
+<script>
+// Lembra o usuário neste aparelho, para só precisar digitar a senha.
+(()=>{const u=document.getElementById('usuario');
+  try{ if(!u.value) u.value=localStorage.getItem('dindin_usuario')||''; }catch(_){}
+  (u.value?document.getElementById('senha'):u).focus();
+  document.getElementById('f').addEventListener('submit',()=>{ try{localStorage.setItem('dindin_usuario',u.value.trim().toLowerCase());}catch(_){} });
+})();
+</script>
 </body>
 </html>
