@@ -52,7 +52,7 @@ def rep(src, old, new, label):
 
 # ---------- HTML: topo ----------
 s = swap(s, '<div class="top">', '<div class="banner"', f'''<div class="top">
-    <div class="brand"><img src="{LOGO}" alt="DinDin" width="40" height="40"><div class="hello"><small>DinDin</small><b>Minhas finanças</b></div></div>
+    <div class="brand"><img src="{LOGO}" alt="DinDin" width="40" height="40"><div class="hello"><b>Minhas finanças</b></div></div>
     <div class="top-acts">
       <button class="ibtn" data-act="eye" id="eye" aria-label="Ocultar valores" aria-pressed="false">{I('eye')}</button>
       <button class="ibtn" id="backup-cloud" aria-label="Baixar backup" title="Baixar backup">{I('download')}</button>
