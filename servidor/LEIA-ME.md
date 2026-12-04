@@ -13,7 +13,7 @@ Servidor Node.js sem dependências. Ele serve a tela do DinDin, pede uma senha e
 
 ## Convites
 
-O dono toca no bonequinho com + no topo, gera um link e manda para a pessoa. O link vale 7 dias e serve para uma pessoa só. Quem abre escolhe um usuário e uma senha e ganha um DinDin vazio, só dele. Ninguém vê os dados de outra pessoa. Na mesma janela o dono pode pausar e liberar o acesso de cada um (os dados ficam guardados) e gerar um link de senha nova para quem esqueceu (vale 3 dias, uma vez só).
+O dono toca em "Minha conta" (o bonequinho no topo), gera um link e manda para a pessoa. O link vale 7 dias e serve para uma pessoa só. Quem abre escolhe um usuário e uma senha e ganha um DinDin vazio, só dele. Ninguém vê os dados de outra pessoa. Na mesma janela o dono pode pausar e liberar o acesso de cada um (os dados ficam guardados) e gerar um link de senha nova para quem esqueceu (vale 3 dias, uma vez só).
 
 ## Variáveis de ambiente
 
