@@ -2,8 +2,9 @@
 //
 // - O dono entra com o usuário DINDIN_DONO (padrão "wesley") e a senha cujo hash está em
 //   DINDIN_SENHA_HASH (gerada com `node criar-senha.mjs`). A senha em si nunca fica guardada.
-// - O dono gera links de convite. Quem abre o link escolhe um usuário e uma senha e ganha um
-//   DinDin vazio, só dele. Ninguém vê os dados de outra pessoa.
+// - O dono gera links de convite. Quem abre o link cadastra e-mail e senha e ganha um DinDin
+//   vazio, só dele. O dono não vê quem entrou nem nada das contas; ninguém vê dados de outra pessoa.
+// - Esqueceu a senha: a pessoa recebe um código de 6 números no e-mail (SMTP_* configurado).
 // - Os dados ficam em arquivos JSON FORA da pasta do site (DINDIN_DADOS, padrão ~/dindin-dados),
 //   então uma nova publicação não apaga nada. Os do dono continuam em estado.json, como antes;
 //   os de cada convidado ficam em pessoas/<usuário>/. Antes de cada gravação a versão anterior
@@ -29,24 +30,23 @@ const CONTAS = path.join(DADOS, 'contas.json');
 const MAX_BACKUPS = 200;
 const SESSAO_DIAS = 90;
 const CONVITE_DIAS = 7;
-const SENHA_DIAS = 3;
+const CODIGO_MIN = 15; // validade do código enviado por e-mail
 const NOINDEX = 'noindex, nofollow, noarchive';
 const VAZIO = { lanc: {}, fixas: {}, cats: null, clientes: {} };
 const DONO = (process.env.DINDIN_DONO || 'wesley').trim().toLowerCase();
-const USUARIO_OK = /^[a-z0-9][a-z0-9_-]{2,19}$/;
 // Voz: a gravação feita no app vira texto na ElevenLabs (Speech to Text). Só liga com a chave.
 const vozChave = () => (process.env.ELEVENLABS_API_KEY || '').trim();
 const VOZ_MODELO = (process.env.DINDIN_VOZ_MODELO || 'scribe_v2').trim();
 const VOZ_POR_HORA = 60;
-const RESERVADOS = new Set([DONO, 'admin', 'dono', 'root', 'dindin', 'sistema']);
 
 const TELA = fs.readFileSync(path.join(AQUI, 'tela.html'), 'utf8');
 const LOGIN = fs.readFileSync(path.join(AQUI, 'login.html'), 'utf8');
 const CONVITE = fs.readFileSync(path.join(AQUI, 'convite.html'), 'utf8');
+const RECUPERAR = fs.readFileSync(path.join(AQUI, 'recuperar.html'), 'utf8');
 const CONTA_JS = fs.readFileSync(path.join(AQUI, 'conta.js'), 'utf8');
 // A tela ganha o botão "Minha conta" (com Sair). A parte de convidar só aparece para o dono.
 function telaDe(eu) {
-  const conta = JSON.stringify({ usuario: eu.login, dono: eu.dono }).replace(/</g, '\\u003c');
+  const conta = JSON.stringify({ usuario: eu.dono ? eu.login : (usuario(eu.login).email || eu.login), dono: eu.dono }).replace(/</g, '\\u003c');
   let tela = TELA.replace(/<\/body>(?![\s\S]*<\/body>)/, () => `<script>window.DINDIN_CONTA=${conta};</script>\n<script>${CONTA_JS}</script>\n</body>`);
   if (vozChave()) tela = tela.replace('</head>', () => '<script>window.DINDIN_VOZ_SERVIDOR=true;</script>\n</head>');
   return tela;
@@ -147,22 +147,56 @@ const html = (res, status, corpo) =>
   envia(res, status, corpo, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
 const aviso = (txt) => (txt ? `<p class="aviso" role="alert">${esc(txt)}</p>` : '');
 const paginaLogin = (res, status, txt, usuario = '') =>
-  html(res, status, LOGIN.replace('<!--AVISO-->', aviso(txt)).replace('{{USUARIO}}', esc(usuario)));
-// A mesma página serve para o convite (criar acesso) e para o link de senha nova.
-function paginaConvite(res, status, token, txt, usuario = '') {
+  html(res, status, LOGIN.replace('<!--AVISO-->', () => aviso(txt)).replace('{{USUARIO}}', () => esc(usuario)));
+function paginaConvite(res, status, token, txt, email = '') {
   const c = conviteValido(token);
-  const senhaNova = c?.tipo === 'senha';
-  const t = senhaNova
-    ? { titulo: 'Crie uma senha nova', sub: 'Seus lançamentos continuam guardados. Só a senha muda.', botao: 'Salvar senha nova', usuario: c.login }
-    : { titulo: 'Você foi convidado', sub: 'Crie seu acesso ao DinDin. Seu app começa vazio e só você vê os seus números.', botao: 'Criar meu acesso', usuario };
   return html(res, c ? status : 410, CONVITE
-    .replace('<!--AVISO-->', aviso(c ? txt : 'Este link não vale mais. Peça um link novo para quem te convidou.'))
-    .replace('{{TITULO}}', esc(t.titulo)).replace('{{SUB}}', esc(t.sub)).replace('{{BOTAO}}', esc(t.botao))
-    .replace('{{USUARIO}}', esc(t.usuario))
-    .replace('{{USUARIO_FIXO}}', senhaNova ? 'readonly' : '')
-    .replace('{{DICA}}', senhaNova ? 'hidden' : '')
-    .replace('{{ACAO}}', '/convite/' + esc(token))
+    .replace('<!--AVISO-->', () => aviso(c ? txt : 'Este link não vale mais. Peça um link novo para quem te convidou.'))
+    .replace('{{EMAIL}}', () => esc(email))
+    .replace('{{ACAO}}', () => '/convite/' + esc(token))
     .replace('{{FORM}}', c ? '' : 'hidden'));
+}
+// Esqueci minha senha: passo 1 (e-mail) e passo 2 (código + senha nova) na mesma página.
+function paginaRecuperar(res, status, txt, { passo = 1, email = '', ok = '' } = {}) {
+  return html(res, status, RECUPERAR
+    .replace('<!--AVISO-->', () => aviso(txt) + (ok ? `<p class="ok" role="status">${esc(ok)}</p>` : ''))
+    .replaceAll('{{EMAIL}}', () => esc(email))
+    .replaceAll('{{PASSO1}}', passo === 1 ? '' : 'hidden')
+    .replaceAll('{{PASSO2}}', passo === 2 ? '' : 'hidden'));
+}
+
+// E-mail das contas: guardado só para mandar o código de senha nova.
+const EMAIL_OK = /^[^\s@<>"']{1,64}@[^\s@<>"']+\.[^\s@<>"']{2,}$/;
+const normalizaEmail = (e) => String(e || '').trim().toLowerCase().slice(0, 200);
+const porEmail = (email) => (email ? Object.keys(contas.usuarios).find((k) => contas.usuarios[k].email === email) : undefined);
+
+// Envio de e-mail por SMTP (ex.: caixa nao-responda@ na Hostinger: smtp.hostinger.com, porta 465).
+const smtp = () => ({
+  host: (process.env.SMTP_HOST || '').trim(), port: Number(process.env.SMTP_PORT) || 465,
+  user: (process.env.SMTP_USER || '').trim(), pass: process.env.SMTP_PASS || '',
+  from: (process.env.SMTP_FROM || process.env.SMTP_USER || '').trim(),
+});
+const emailLigado = () => { const s = smtp(); return !!(s.host && (s.host === 'teste' || (s.user && s.pass))); };
+let transporte = null;
+async function enviarEmail(para, assunto, texto) {
+  const s = smtp();
+  if (s.host === 'teste') { console.log(`EMAIL-TESTE para=${para} | ${texto.replace(/\n/g, ' ')}`); return; }
+  if (!transporte) {
+    const { default: nodemailer } = await import('nodemailer');
+    transporte = nodemailer.createTransport({ host: s.host, port: s.port, secure: s.port === 465, auth: { user: s.user, pass: s.pass } });
+  }
+  await transporte.sendMail({ from: `DinDin <${s.from}>`, to: para, subject: assunto, text: texto });
+}
+
+// Códigos de senha nova: 6 números, valem 15 minutos e 5 tentativas. Ficam só na memória.
+const codigos = new Map();
+const hashCodigo = (c) => hmac('codigo|' + String(c || '').replace(/\D/g, ''));
+// Limite de envios por hora: 3 e-mails por conta e 6 pedidos por aparelho (IP).
+const envios = new Map();
+function envioLiberado(chave, max) {
+  const agora = Date.now(), e = envios.get(chave);
+  if (!e || e.ate < agora) { envios.set(chave, { n: 1, ate: agora + 36e5 }); return true; }
+  return ++e.n <= max;
 }
 
 const lerCorpo = (req, limite) => lerBytes(req, limite).then((b) => b.toString('utf8'));
@@ -281,11 +315,13 @@ const servidor = http.createServer(async (req, res) => {
       if (!senhaDono()) return paginaLogin(res, 503, 'A senha ainda não foi configurada na hospedagem.');
       if (bloqueado(ip)) return paginaLogin(res, 429, 'Muitas tentativas. Espere 15 minutos e tente de novo.');
       const corpo = new URLSearchParams(await lerCorpo(req, 4096));
-      const login = (corpo.get('usuario') || '').trim().toLowerCase();
+      const digitado = (corpo.get('usuario') || '').trim().toLowerCase().slice(0, 200);
+      // Convidados entram com o e-mail; o dono (e contas antigas) com o usuário.
+      const login = digitado.includes('@') ? porEmail(digitado) || '' : digitado;
       const senha = corpo.get('senha') || '';
       const hash = login === DONO ? senhaDono() : usuario(login)?.hash;
-      if (!confere(hash, senha)) { erro(ip); return paginaLogin(res, 401, 'Usuário ou senha incorretos.', login); }
-      if (login !== DONO && usuario(login).bloqueado) return paginaLogin(res, 403, 'Seu acesso está pausado. Fale com quem te convidou.', login);
+      if (!confere(hash, senha)) { erro(ip); return paginaLogin(res, 401, 'E-mail ou senha incorretos.', digitado); }
+      if (login !== DONO && usuario(login).bloqueado) return paginaLogin(res, 403, 'Seu acesso está pausado. Fale com quem te convidou.', digitado);
       tentativas.delete(ip);
       return envia(res, 303, '', { Location: '/', 'Set-Cookie': cookieSessao(req, criaSessao(login), SESSAO_DIAS * 86400) });
     }
@@ -305,26 +341,67 @@ const servidor = http.createServer(async (req, res) => {
       if (!c) { erro(ip); return paginaConvite(res, 410, token); }
       const corpo = new URLSearchParams(await lerCorpo(req, 4096));
       const senha = corpo.get('senha') || '', senha2 = corpo.get('senha2') || '';
-      if (c.tipo === 'senha') {
-        if (senha.length < 8) return paginaConvite(res, 400, token, 'A senha precisa ter pelo menos 8 letras ou números.');
-        if (senha !== senha2) return paginaConvite(res, 400, token, 'As duas senhas não são iguais. Digite de novo.');
-        const u = usuario(c.login);
-        u.hash = criaHash(senha); // muda a assinatura: as sessões antigas dessa pessoa caem
-        Object.assign(c, { usadoPor: c.login, usadoEm: new Date().toISOString() });
-        await salvarContas();
-        if (u.bloqueado) return paginaLogin(res, 403, 'Senha trocada, mas seu acesso está pausado. Fale com quem te convidou.', c.login);
-        return envia(res, 303, '', { Location: '/', 'Set-Cookie': cookieSessao(req, criaSessao(c.login), SESSAO_DIAS * 86400) });
-      }
-      const login = (corpo.get('usuario') || '').trim().toLowerCase();
-      if (!USUARIO_OK.test(login)) return paginaConvite(res, 400, token, 'O usuário precisa ter de 3 a 20 letras ou números, sem espaço e sem acento.', login);
-      if (RESERVADOS.has(login) || usuario(login)) return paginaConvite(res, 409, token, 'Esse usuário já existe. Escolha outro.', login);
-      if (senha.length < 8) return paginaConvite(res, 400, token, 'A senha precisa ter pelo menos 8 letras ou números.', login);
-      if (senha !== senha2) return paginaConvite(res, 400, token, 'As duas senhas não são iguais. Digite de novo.', login);
+      const email = normalizaEmail(corpo.get('email'));
+      if (!EMAIL_OK.test(email)) return paginaConvite(res, 400, token, 'Digite um e-mail válido.', email);
+      if (porEmail(email)) return paginaConvite(res, 409, token, 'Esse e-mail já tem acesso. Use "Esqueci minha senha" na tela de entrar.', email);
+      if (senha.length < 8) return paginaConvite(res, 400, token, 'A senha precisa ter pelo menos 8 letras ou números.', email);
+      if (senha !== senha2) return paginaConvite(res, 400, token, 'As duas senhas não são iguais. Digite de novo.', email);
       const agora = new Date().toISOString();
-      contas.usuarios[login] = { hash: criaHash(senha), criadoEm: agora, bloqueado: false };
-      Object.assign(contas.convites[hashConvite(token)], { usadoPor: login, usadoEm: agora });
+      const id = 'p' + crypto.randomBytes(6).toString('hex'); // nome interno da conta (pasta dos dados)
+      contas.usuarios[id] = { email, hash: criaHash(senha), criadoEm: agora, bloqueado: false };
+      Object.assign(c, { usadoEm: agora, usadoPor: true }); // não guarda quem usou o convite
       await salvarContas();
-      return envia(res, 303, '', { Location: '/', 'Set-Cookie': cookieSessao(req, criaSessao(login), SESSAO_DIAS * 86400) });
+      return envia(res, 303, '', { Location: '/', 'Set-Cookie': cookieSessao(req, criaSessao(id), SESSAO_DIAS * 86400) });
+    }
+
+    // Esqueci minha senha. Passo 1: manda o código para o e-mail (se tiver cadastro).
+    if (rota === '/recuperar' && req.method === 'GET') return paginaRecuperar(res, 200);
+    if (rota === '/recuperar' && req.method === 'POST') {
+      const ip = ipDe(req);
+      if (!origemOk(req)) return paginaRecuperar(res, 403, 'Pedido recusado. Recarregue a página e tente de novo.');
+      if (!emailLigado()) return paginaRecuperar(res, 503, 'A recuperação por e-mail ainda não está ligada. Fale com quem te convidou.');
+      if (bloqueado(ip)) return paginaRecuperar(res, 429, 'Muitas tentativas. Espere 15 minutos e tente de novo.');
+      const email = normalizaEmail(new URLSearchParams(await lerCorpo(req, 4096)).get('email'));
+      if (!EMAIL_OK.test(email)) return paginaRecuperar(res, 400, 'Digite um e-mail válido.', { email });
+      if (!envioLiberado('ip:' + ip, 6)) return paginaRecuperar(res, 429, 'Muitos pedidos. Espere uma hora e tente de novo.', { email });
+      const id = porEmail(email);
+      if (id && !usuario(id).bloqueado && envioLiberado('conta:' + id, 3)) {
+        const codigo = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
+        codigos.set(id, { hash: hashCodigo(codigo), expira: Date.now() + CODIGO_MIN * 6e4, tentativas: 0 });
+        try {
+          await enviarEmail(email, `Seu código do DinDin: ${codigo}`,
+            `Seu código para criar uma senha nova no DinDin é: ${codigo}\n\nEle vale por ${CODIGO_MIN} minutos.\n\nSe não foi você que pediu, é só ignorar este e-mail. Sua senha continua a mesma.`);
+        } catch (e) {
+          console.error('email:', e.message);
+          codigos.delete(id);
+          return paginaRecuperar(res, 502, 'Não consegui enviar o e-mail agora. Tente de novo em alguns minutos.', { email });
+        }
+      }
+      return paginaRecuperar(res, 200, '', { passo: 2, email,
+        ok: `Se esse e-mail tiver cadastro, enviamos um código de 6 números. Ele vale ${CODIGO_MIN} minutos. Confira também o spam.` });
+    }
+    // Passo 2: código + senha nova.
+    if (rota === '/recuperar/confirmar' && req.method === 'POST') {
+      const ip = ipDe(req);
+      if (!origemOk(req)) return paginaRecuperar(res, 403, 'Pedido recusado. Recarregue a página e tente de novo.');
+      if (bloqueado(ip)) return paginaRecuperar(res, 429, 'Muitas tentativas. Espere 15 minutos e tente de novo.');
+      const corpo = new URLSearchParams(await lerCorpo(req, 4096));
+      const email = normalizaEmail(corpo.get('email'));
+      const senha = corpo.get('senha') || '', senha2 = corpo.get('senha2') || '';
+      const id = porEmail(email), c = id && codigos.get(id);
+      const certo = c && c.expira > Date.now() && c.tentativas < 5 && igual(hashCodigo(corpo.get('codigo')), c.hash);
+      if (!certo) {
+        if (c) c.tentativas++;
+        erro(ip);
+        return paginaRecuperar(res, 401, 'Código errado ou vencido. Confira o e-mail ou peça outro código.', { passo: 2, email });
+      }
+      if (senha.length < 8) return paginaRecuperar(res, 400, 'A senha precisa ter pelo menos 8 letras ou números.', { passo: 2, email });
+      if (senha !== senha2) return paginaRecuperar(res, 400, 'As duas senhas não são iguais. Digite de novo.', { passo: 2, email });
+      codigos.delete(id);
+      tentativas.delete(ip);
+      usuario(id).hash = criaHash(senha); // muda a assinatura: as sessões antigas dessa pessoa caem
+      await salvarContas();
+      return envia(res, 303, '', { Location: '/', 'Set-Cookie': cookieSessao(req, criaSessao(id), SESSAO_DIAS * 86400) });
     }
 
     if (rota === '/' && (req.method === 'GET' || req.method === 'HEAD')) {
@@ -370,52 +447,38 @@ const servidor = http.createServer(async (req, res) => {
       catch (e) { console.error('voz:', e.message); return json(res, 502, { error: 'Transcription failed' }); }
     }
 
-    // Só o dono: convidar pessoas e pausar ou liberar o acesso delas.
-    if (rota.startsWith('/api/pessoas') || rota === '/api/convites') {
+    // Só o dono: gerar link de convite. Ele não vê quem entrou nem nada das contas.
+    if (rota === '/api/convites') {
       const eu = quem(req);
       if (!eu) return json(res, 401, { error: 'Unauthorized' });
       if (!eu.dono) return json(res, 403, { error: 'Forbidden' });
-      if (req.method !== 'GET' && !origemOk(req)) return json(res, 403, { error: 'Invalid origin' });
+      if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
+      if (!origemOk(req)) return json(res, 403, { error: 'Invalid origin' });
+      limparConvitesVencidos();
+      const token = crypto.randomBytes(24).toString('base64url');
+      contas.convites[hashConvite(token)] = { criadoEm: new Date().toISOString(), expira: Date.now() + CONVITE_DIAS * 864e5 };
+      await salvarContas();
+      const link = `${local(req) ? 'http' : 'https'}://${hostDe(req)}/convite/${token}`;
+      return json(res, 200, { link, dias: CONVITE_DIAS });
+    }
 
-      if (rota === '/api/pessoas' && req.method === 'GET') {
-        limparConvitesVencidos();
-        const pessoas = Object.entries(contas.usuarios)
-          .map(([login, u]) => ({ login, criadoEm: u.criadoEm, bloqueado: !!u.bloqueado }))
-          .sort((a, b) => a.criadoEm.localeCompare(b.criadoEm));
-        const abertos = Object.values(contas.convites).filter((c) => !c.usadoPor && c.tipo !== 'senha').length;
-        return json(res, 200, { pessoas, convitesAbertos: abertos });
-      }
-      if (rota === '/api/convites' && req.method === 'POST') {
-        limparConvitesVencidos();
-        const token = crypto.randomBytes(24).toString('base64url');
-        contas.convites[hashConvite(token)] = { criadoEm: new Date().toISOString(), expira: Date.now() + CONVITE_DIAS * 864e5 };
-        await salvarContas();
-        const link = `${local(req) ? 'http' : 'https'}://${hostDe(req)}/convite/${token}`;
-        return json(res, 200, { link, dias: CONVITE_DIAS });
-      }
-      // Link para a pessoa criar uma senha nova (vale 3 dias, uma vez só; o anterior deixa de valer).
-      const ps = /^\/api\/pessoas\/([a-z0-9_-]+)\/senha$/.exec(rota);
-      if (ps && req.method === 'POST') {
-        if (!usuario(ps[1])) return json(res, 404, { error: 'Not found' });
-        limparConvitesVencidos();
-        for (const [k, c] of Object.entries(contas.convites)) if (c.tipo === 'senha' && c.login === ps[1] && !c.usadoPor) delete contas.convites[k];
-        const token = crypto.randomBytes(24).toString('base64url');
-        contas.convites[hashConvite(token)] = { tipo: 'senha', login: ps[1], criadoEm: new Date().toISOString(), expira: Date.now() + SENHA_DIAS * 864e5 };
-        await salvarContas();
-        return json(res, 200, { link: `${local(req) ? 'http' : 'https'}://${hostDe(req)}/convite/${token}`, dias: SENHA_DIAS });
-      }
-      const pb = /^\/api\/pessoas\/([a-z0-9_-]+)$/.exec(rota);
-      if (pb && req.method === 'PUT') {
-        const u = usuario(pb[1]);
-        if (!u) return json(res, 404, { error: 'Not found' });
-        let body;
-        try { body = JSON.parse(await lerCorpo(req, 1024)); } catch { return json(res, 400, { error: 'Invalid JSON' }); }
-        if (typeof body?.bloqueado !== 'boolean') return json(res, 400, { error: 'Invalid data' });
-        u.bloqueado = body.bloqueado;
-        await salvarContas();
-        return json(res, 200, { login: pb[1], bloqueado: u.bloqueado });
-      }
-      return json(res, 405, { error: 'Method not allowed' });
+    // Convidado: cadastrar ou trocar o e-mail da conta (pede a senha atual).
+    if (rota === '/api/email') {
+      const eu = quem(req);
+      if (!eu) return json(res, 401, { error: 'Unauthorized' });
+      if (eu.dono) return json(res, 403, { error: 'Forbidden' });
+      if (req.method !== 'PUT') return json(res, 405, { error: 'Method not allowed' });
+      if (!origemOk(req)) return json(res, 403, { error: 'Invalid origin' });
+      let body;
+      try { body = JSON.parse(await lerCorpo(req, 2048)); } catch { return json(res, 400, { error: 'Invalid JSON' }); }
+      const u = usuario(eu.login), email = normalizaEmail(body?.email);
+      if (!confere(u.hash, String(body?.senha || ''))) return json(res, 401, { error: 'Senha incorreta.' });
+      if (!EMAIL_OK.test(email)) return json(res, 400, { error: 'Digite um e-mail válido.' });
+      const dono = porEmail(email);
+      if (dono && dono !== eu.login) return json(res, 409, { error: 'Esse e-mail já está em outra conta.' });
+      u.email = email;
+      await salvarContas();
+      return json(res, 200, { email });
     }
 
     return envia(res, 404, 'Não encontrado', { 'Content-Type': 'text/plain; charset=utf-8' });

@@ -23,7 +23,6 @@ form[hidden]{display:none}
 label{font-size:13px;font-weight:600;color:#647069}
 .dica{margin:-6px 0 2px;font-size:12.5px;color:#647069}
 input{font:inherit;font-size:17px;width:100%;padding:14px 16px;border-radius:14px;border:1.5px solid transparent;background:#ECF0EE;color:#0F1A14}
-input[readonly]{background:#F6F8F7;color:#647069}
 input:focus{outline:none;border-color:#00873C;background:#fff}
 button{font:inherit;font-weight:700;font-size:16px;height:52px;border:0;border-radius:16px;background:#00873C;color:#fff;cursor:pointer;box-shadow:0 10px 20px -10px rgba(0,135,60,.8)}
 button:active{transform:scale(.98)}
@@ -34,26 +33,25 @@ main>.aviso{width:100%}
 <body>
 <main>
   <div class="logo" aria-hidden="true">DIN<br>DIN</div>
-  <h1>{{TITULO}}</h1>
-  <p class="sub">{{SUB}}</p>
+  <h1>Crie seu DinDin</h1>
+  <p class="sub">Seu DinDin começa vazio e é só seu.<br>Ninguém mais vê o que você lançar.</p>
   <!--AVISO-->
   <form method="post" action="{{ACAO}}" id="f" {{FORM}}>
-    <label for="usuario">Usuário</label>
-    <input id="usuario" name="usuario" value="{{USUARIO}}" {{USUARIO_FIXO}} autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required minlength="3" maxlength="20" pattern="[A-Za-z0-9][A-Za-z0-9_\-]{2,19}">
-    <p class="dica" {{DICA}}>De 3 a 20 letras ou números, sem espaço e sem acento. Ex.: maria</p>
+    <label for="email">Seu e-mail</label>
+    <input id="email" name="email" type="email" value="{{EMAIL}}" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" required maxlength="200">
+    <p class="dica">Você entra com ele. Se esquecer a senha, mandamos um código para ele.</p>
     <label for="senha">Crie uma senha</label>
     <input id="senha" name="senha" type="password" autocomplete="new-password" required minlength="8">
     <p class="dica">Pelo menos 8 letras ou números.</p>
     <label for="senha2">Repita a senha</label>
     <input id="senha2" name="senha2" type="password" autocomplete="new-password" required minlength="8">
-    <button type="submit">{{BOTAO}}</button>
+    <button type="submit">Criar meu DinDin</button>
   </form>
 </main>
 <script>
 (()=>{const f=document.getElementById('f'); if(f.hidden) return;
-  const u=document.getElementById('usuario');
-  u.addEventListener('input',()=>{ u.value=u.value.toLowerCase().replace(/\s+/g,''); });
-  f.addEventListener('submit',()=>{ try{localStorage.setItem('dindin_usuario',u.value.trim().toLowerCase());}catch(_){} });
+  const e=document.getElementById('email');
+  f.addEventListener('submit',()=>{ try{localStorage.setItem('dindin_usuario',e.value.trim().toLowerCase());}catch(_){} });
 })();
 </script>
 </body>

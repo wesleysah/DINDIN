@@ -11,5 +11,8 @@
   "scripts": {
     "start": "node server.mjs",
     "senha": "node criar-senha.mjs"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.3"
   }
 }
