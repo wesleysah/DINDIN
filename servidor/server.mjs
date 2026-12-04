@@ -1,6 +1,6 @@
 // DinDin Pessoal: servidor para a Hostinger (Node.js, sem dependências externas).
 //
-// - O dono entra com o usuário DINDIN_DONO (padrão "wesley") e a senha cujo hash está em
+// - O dono entra com o usuário DINDIN_DONO (padrão "wesley") ou o e-mail DINDIN_DONO_EMAIL, e a senha cujo hash está em
 //   DINDIN_SENHA_HASH (gerada com `node criar-senha.mjs`). A senha em si nunca fica guardada.
 // - O dono gera links de convite. Quem abre o link cadastra e-mail e senha e ganha um DinDin
 //   vazio, só dele. O dono não vê quem entrou nem nada das contas; ninguém vê dados de outra pessoa.
@@ -178,6 +178,9 @@ function paginaRecuperar(res, status, txt, { passo = 1, email = '', ok = '' } = 
 const EMAIL_OK = /^[^\s@<>"']{1,64}@[^\s@<>"']+\.[^\s@<>"']{2,}$/;
 const normalizaEmail = (e) => String(e || '').trim().toLowerCase().slice(0, 200);
 const porEmail = (email) => (email ? Object.keys(contas.usuarios).find((k) => contas.usuarios[k].email === email) : undefined);
+// O dono também pode entrar com o e-mail dele (DINDIN_DONO_EMAIL), além do usuário.
+const DONO_EMAIL = normalizaEmail(process.env.DINDIN_DONO_EMAIL);
+const emailDoDono = (email) => !!DONO_EMAIL && email === DONO_EMAIL;
 
 // Envio de e-mail por SMTP (ex.: caixa nao-responda@ na Hostinger: smtp.hostinger.com, porta 465).
 const smtp = () => ({
@@ -354,8 +357,8 @@ const servidor = http.createServer(async (req, res) => {
       if (bloqueado(ip)) return paginaLogin(res, 429, 'Muitas tentativas. Espere 15 minutos e tente de novo.');
       const corpo = new URLSearchParams(await lerCorpo(req, 4096));
       const digitado = (corpo.get('usuario') || '').trim().toLowerCase().slice(0, 200);
-      // Convidados entram com o e-mail; o dono (e contas antigas) com o usuário.
-      const login = digitado.includes('@') ? porEmail(digitado) || '' : digitado;
+      // Convidados entram com o e-mail; o dono com o usuário ou com DINDIN_DONO_EMAIL; contas antigas com o usuário.
+      const login = digitado.includes('@') ? (emailDoDono(digitado) ? DONO : porEmail(digitado) || '') : digitado;
       const senha = corpo.get('senha') || '';
       const hash = login === DONO ? senhaDono() : usuario(login)?.hash;
       if (!confere(hash, senha)) { erro(ip); return paginaLogin(res, 401, 'E-mail ou senha incorretos.', digitado); }
@@ -381,7 +384,7 @@ const servidor = http.createServer(async (req, res) => {
       const senha = corpo.get('senha') || '', senha2 = corpo.get('senha2') || '';
       const email = normalizaEmail(corpo.get('email'));
       if (!EMAIL_OK.test(email)) return paginaConvite(res, 400, token, 'Digite um e-mail válido.', email);
-      if (porEmail(email)) return paginaConvite(res, 409, token, 'Esse e-mail já tem acesso. Use "Esqueci minha senha" na tela de entrar.', email);
+      if (porEmail(email) || emailDoDono(email)) return paginaConvite(res, 409, token, 'Esse e-mail já tem acesso. Use "Esqueci minha senha" na tela de entrar.', email);
       if (senha.length < 8) return paginaConvite(res, 400, token, 'A senha precisa ter pelo menos 8 letras ou números.', email);
       if (senha !== senha2) return paginaConvite(res, 400, token, 'As duas senhas não são iguais. Digite de novo.', email);
       const agora = new Date().toISOString();
@@ -529,7 +532,7 @@ const servidor = http.createServer(async (req, res) => {
       if (!confere(u.hash, String(body?.senha || ''))) return json(res, 401, { error: 'Senha incorreta.' });
       if (!EMAIL_OK.test(email)) return json(res, 400, { error: 'Digite um e-mail válido.' });
       const dono = porEmail(email);
-      if (dono && dono !== eu.login) return json(res, 409, { error: 'Esse e-mail já está em outra conta.' });
+      if ((dono && dono !== eu.login) || emailDoDono(email)) return json(res, 409, { error: 'Esse e-mail já está em outra conta.' });
       u.email = email;
       await salvarContas();
       return json(res, 200, { email });
@@ -544,5 +547,6 @@ const servidor = http.createServer(async (req, res) => {
 
 servidor.listen(PORTA, () => {
   console.log(`DinDin rodando na porta ${PORTA}. Dados em ${DADOS}. Usuário do dono: ${DONO}. Voz: ${vozChave() ? 'ligada' : 'desligada (falta ELEVENLABS_API_KEY)'}.${senhaDono() ? '' : ' ATENÇÃO: DINDIN_SENHA_HASH não configurada.'}`);
+  if (DONO_EMAIL && porEmail(DONO_EMAIL)) console.warn('ATENÇÃO: o e-mail do dono (DINDIN_DONO_EMAIL) também está numa conta de convidado. Com esse e-mail entra o dono.');
   conferirEmail();
 });

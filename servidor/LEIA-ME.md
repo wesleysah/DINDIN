@@ -26,6 +26,7 @@ Na página de entrar tem "Esqueci minha senha". A pessoa digita o e-mail e receb
 | --- | --- |
 | `DINDIN_SENHA_HASH` | Obrigatória. Senha do dono: saída de `node criar-senha.mjs` (a parte depois do `=`). |
 | `DINDIN_DONO` | Opcional. Usuário do dono na página de entrar. Padrão: `wesley`. |
+| `DINDIN_DONO_EMAIL` | Opcional. E-mail com que o dono também pode entrar (além do usuário). Nenhum convidado consegue usar esse e-mail. |
 | `ELEVENLABS_API_KEY` | Opcional. Liga a gravação de voz no iPhone: o app grava e a ElevenLabs transforma em texto. Sem ela, o iPhone usa o microfone do teclado. Gasta créditos da conta (no máximo 60 gravações por pessoa por hora). |
 | `DINDIN_VOZ_MODELO` | Opcional. Modelo de voz da ElevenLabs. Padrão: `scribe_v2`. |
 | `SMTP_HOST` | Para mandar o código de senha nova. Na Hostinger: `smtp.hostinger.com`. |
