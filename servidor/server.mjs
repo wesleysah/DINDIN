@@ -178,14 +178,26 @@ const smtp = () => ({
 });
 const emailLigado = () => { const s = smtp(); return !!(s.host && (s.host === 'teste' || (s.user && s.pass))); };
 let transporte = null;
-async function enviarEmail(para, assunto, texto) {
-  const s = smtp();
-  if (s.host === 'teste') { console.log(`EMAIL-TESTE para=${para} | ${texto.replace(/\n/g, ' ')}`); return; }
+async function carteiro() {
   if (!transporte) {
+    const s = smtp();
     const { default: nodemailer } = await import('nodemailer');
     transporte = nodemailer.createTransport({ host: s.host, port: s.port, secure: s.port === 465, auth: { user: s.user, pass: s.pass } });
   }
-  await transporte.sendMail({ from: `DinDin <${s.from}>`, to: para, subject: assunto, text: texto });
+  return transporte;
+}
+async function enviarEmail(para, assunto, texto) {
+  const s = smtp();
+  if (s.host === 'teste') { console.log(`EMAIL-TESTE para=${para} | ${texto.replace(/\n/g, ' ')}`); return; }
+  await (await carteiro()).sendMail({ from: `DinDin <${s.from}>`, to: para, subject: assunto, text: texto });
+}
+// Ao ligar, confere se consegue entrar na caixa de e-mail (sem mandar nada) e avisa no log.
+async function conferirEmail() {
+  const s = smtp();
+  if (!emailLigado()) return console.log('E-mail: desligado (faltam SMTP_HOST, SMTP_USER e SMTP_PASS).');
+  if (s.host === 'teste') return console.log('E-mail: modo teste (códigos aparecem aqui no log).');
+  try { await (await carteiro()).verify(); console.log(`E-mail: ligado (${s.user} em ${s.host}:${s.port}).`); }
+  catch (e) { console.error(`E-mail: NÃO conectou (${s.user} em ${s.host}:${s.port}): ${e.message}`); }
 }
 
 // Códigos de senha nova: 6 números, valem 15 minutos e 5 tentativas. Ficam só na memória.
@@ -490,4 +502,5 @@ const servidor = http.createServer(async (req, res) => {
 
 servidor.listen(PORTA, () => {
   console.log(`DinDin rodando na porta ${PORTA}. Dados em ${DADOS}. Usuário do dono: ${DONO}. Voz: ${vozChave() ? 'ligada' : 'desligada (falta ELEVENLABS_API_KEY)'}.${senhaDono() ? '' : ' ATENÇÃO: DINDIN_SENHA_HASH não configurada.'}`);
+  conferirEmail();
 });
