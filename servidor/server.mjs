@@ -29,6 +29,7 @@ const CONTAS = path.join(DADOS, 'contas.json');
 const MAX_BACKUPS = 200;
 const SESSAO_DIAS = 90;
 const CONVITE_DIAS = 7;
+const SENHA_DIAS = 3;
 const NOINDEX = 'noindex, nofollow, noarchive';
 const VAZIO = { lanc: {}, fixas: {}, cats: null, clientes: {} };
 const DONO = (process.env.DINDIN_DONO || 'wesley').trim().toLowerCase();
@@ -42,9 +43,14 @@ const RESERVADOS = new Set([DONO, 'admin', 'dono', 'root', 'dindin', 'sistema'])
 const TELA = fs.readFileSync(path.join(AQUI, 'tela.html'), 'utf8');
 const LOGIN = fs.readFileSync(path.join(AQUI, 'login.html'), 'utf8');
 const CONVITE = fs.readFileSync(path.join(AQUI, 'convite.html'), 'utf8');
-const PESSOAS_JS = fs.readFileSync(path.join(AQUI, 'pessoas.js'), 'utf8');
-// A tela do dono ganha o botão de convidar; a dos convidados é a tela normal.
-const TELA_DONO = TELA.replace(/<\/body>(?![\s\S]*<\/body>)/, () => `<script>${PESSOAS_JS}</script>\n</body>`);
+const CONTA_JS = fs.readFileSync(path.join(AQUI, 'conta.js'), 'utf8');
+// A tela ganha o botão "Minha conta" (com Sair). A parte de convidar só aparece para o dono.
+function telaDe(eu) {
+  const conta = JSON.stringify({ usuario: eu.login, dono: eu.dono }).replace(/</g, '\\u003c');
+  let tela = TELA.replace(/<\/body>(?![\s\S]*<\/body>)/, () => `<script>window.DINDIN_CONTA=${conta};</script>\n<script>${CONTA_JS}</script>\n</body>`);
+  if (vozChave()) tela = tela.replace('</head>', () => '<script>window.DINDIN_VOZ_SERVIDOR=true;</script>\n</head>');
+  return tela;
+}
 
 fs.mkdirSync(BACKUPS, { recursive: true, mode: 0o700 });
 fs.mkdirSync(PESSOAS, { recursive: true, mode: 0o700 });
@@ -142,13 +148,21 @@ const html = (res, status, corpo) =>
 const aviso = (txt) => (txt ? `<p class="aviso" role="alert">${esc(txt)}</p>` : '');
 const paginaLogin = (res, status, txt, usuario = '') =>
   html(res, status, LOGIN.replace('<!--AVISO-->', aviso(txt)).replace('{{USUARIO}}', esc(usuario)));
+// A mesma página serve para o convite (criar acesso) e para o link de senha nova.
 function paginaConvite(res, status, token, txt, usuario = '') {
-  const valido = conviteValido(token);
-  return html(res, valido ? status : 410, CONVITE
-    .replace('<!--AVISO-->', aviso(valido ? txt : 'Este convite não vale mais. Peça um link novo para quem te convidou.'))
-    .replace('{{USUARIO}}', esc(usuario))
+  const c = conviteValido(token);
+  const senhaNova = c?.tipo === 'senha';
+  const t = senhaNova
+    ? { titulo: 'Crie uma senha nova', sub: 'Seus lançamentos continuam guardados. Só a senha muda.', botao: 'Salvar senha nova', usuario: c.login }
+    : { titulo: 'Você foi convidado', sub: 'Crie seu acesso ao DinDin. Seu app começa vazio e só você vê os seus números.', botao: 'Criar meu acesso', usuario };
+  return html(res, c ? status : 410, CONVITE
+    .replace('<!--AVISO-->', aviso(c ? txt : 'Este link não vale mais. Peça um link novo para quem te convidou.'))
+    .replace('{{TITULO}}', esc(t.titulo)).replace('{{SUB}}', esc(t.sub)).replace('{{BOTAO}}', esc(t.botao))
+    .replace('{{USUARIO}}', esc(t.usuario))
+    .replace('{{USUARIO_FIXO}}', senhaNova ? 'readonly' : '')
+    .replace('{{DICA}}', senhaNova ? 'hidden' : '')
     .replace('{{ACAO}}', '/convite/' + esc(token))
-    .replace('{{FORM}}', valido ? '' : 'hidden'));
+    .replace('{{FORM}}', c ? '' : 'hidden'));
 }
 
 const lerCorpo = (req, limite) => lerBytes(req, limite).then((b) => b.toString('utf8'));
@@ -213,9 +227,13 @@ const salvarContas = () => naFila(() => gravarAtomico(CONTAS, contas));
 
 // Convites: o link leva um código aleatório; aqui só fica o hash dele.
 const hashConvite = (token) => crypto.createHash('sha256').update(String(token)).digest('hex');
+// Devolve o convite (ou o link de senha nova) se ainda vale; senão null.
 function conviteValido(token) {
-  const c = contas.convites[hashConvite(token)];
-  return !!c && !c.usadoPor && c.expira > Date.now();
+  const k = hashConvite(token);
+  const c = Object.hasOwn(contas.convites, k) ? contas.convites[k] : null;
+  if (!c || c.usadoPor || !(c.expira > Date.now())) return null;
+  if (c.tipo === 'senha' && !usuario(c.login)) return null;
+  return c;
 }
 function limparConvitesVencidos() {
   for (const [k, c] of Object.entries(contas.convites)) if (!c.usadoPor && c.expira < Date.now()) delete contas.convites[k];
@@ -271,7 +289,9 @@ const servidor = http.createServer(async (req, res) => {
       tentativas.delete(ip);
       return envia(res, 303, '', { Location: '/', 'Set-Cookie': cookieSessao(req, criaSessao(login), SESSAO_DIAS * 86400) });
     }
+    // Sair: só pelo botão do próprio site (POST da mesma origem); abrir /sair no navegador só volta ao início.
     if (rota === '/sair') {
+      if (req.method !== 'POST' || !origemOk(req)) return envia(res, 303, '', { Location: '/' });
       return envia(res, 303, '', { Location: '/entrar', 'Set-Cookie': cookieSessao(req, '', 0) });
     }
 
@@ -281,10 +301,21 @@ const servidor = http.createServer(async (req, res) => {
       const token = conv[1], ip = ipDe(req);
       if (!origemOk(req)) return paginaConvite(res, 403, token, 'Pedido recusado. Recarregue a página e tente de novo.');
       if (bloqueado(ip)) return paginaConvite(res, 429, token, 'Muitas tentativas. Espere 15 minutos e tente de novo.');
-      if (!conviteValido(token)) { erro(ip); return paginaConvite(res, 410, token); }
+      const c = conviteValido(token);
+      if (!c) { erro(ip); return paginaConvite(res, 410, token); }
       const corpo = new URLSearchParams(await lerCorpo(req, 4096));
-      const login = (corpo.get('usuario') || '').trim().toLowerCase();
       const senha = corpo.get('senha') || '', senha2 = corpo.get('senha2') || '';
+      if (c.tipo === 'senha') {
+        if (senha.length < 8) return paginaConvite(res, 400, token, 'A senha precisa ter pelo menos 8 letras ou números.');
+        if (senha !== senha2) return paginaConvite(res, 400, token, 'As duas senhas não são iguais. Digite de novo.');
+        const u = usuario(c.login);
+        u.hash = criaHash(senha); // muda a assinatura: as sessões antigas dessa pessoa caem
+        Object.assign(c, { usadoPor: c.login, usadoEm: new Date().toISOString() });
+        await salvarContas();
+        if (u.bloqueado) return paginaLogin(res, 403, 'Senha trocada, mas seu acesso está pausado. Fale com quem te convidou.', c.login);
+        return envia(res, 303, '', { Location: '/', 'Set-Cookie': cookieSessao(req, criaSessao(c.login), SESSAO_DIAS * 86400) });
+      }
+      const login = (corpo.get('usuario') || '').trim().toLowerCase();
       if (!USUARIO_OK.test(login)) return paginaConvite(res, 400, token, 'O usuário precisa ter de 3 a 20 letras ou números, sem espaço e sem acento.', login);
       if (RESERVADOS.has(login) || usuario(login)) return paginaConvite(res, 409, token, 'Esse usuário já existe. Escolha outro.', login);
       if (senha.length < 8) return paginaConvite(res, 400, token, 'A senha precisa ter pelo menos 8 letras ou números.', login);
@@ -299,9 +330,7 @@ const servidor = http.createServer(async (req, res) => {
     if (rota === '/' && (req.method === 'GET' || req.method === 'HEAD')) {
       const eu = quem(req);
       if (!eu) return envia(res, 302, '', { Location: '/entrar' });
-      let tela = eu.dono ? TELA_DONO : TELA;
-      if (vozChave()) tela = tela.replace('</head>', () => '<script>window.DINDIN_VOZ_SERVIDOR=true;</script>\n</head>');
-      return envia(res, 200, req.method === 'HEAD' ? '' : tela,
+      return envia(res, 200, req.method === 'HEAD' ? '' : telaDe(eu),
         { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store' });
     }
 
@@ -353,7 +382,7 @@ const servidor = http.createServer(async (req, res) => {
         const pessoas = Object.entries(contas.usuarios)
           .map(([login, u]) => ({ login, criadoEm: u.criadoEm, bloqueado: !!u.bloqueado }))
           .sort((a, b) => a.criadoEm.localeCompare(b.criadoEm));
-        const abertos = Object.values(contas.convites).filter((c) => !c.usadoPor).length;
+        const abertos = Object.values(contas.convites).filter((c) => !c.usadoPor && c.tipo !== 'senha').length;
         return json(res, 200, { pessoas, convitesAbertos: abertos });
       }
       if (rota === '/api/convites' && req.method === 'POST') {
@@ -363,6 +392,17 @@ const servidor = http.createServer(async (req, res) => {
         await salvarContas();
         const link = `${local(req) ? 'http' : 'https'}://${hostDe(req)}/convite/${token}`;
         return json(res, 200, { link, dias: CONVITE_DIAS });
+      }
+      // Link para a pessoa criar uma senha nova (vale 3 dias, uma vez só; o anterior deixa de valer).
+      const ps = /^\/api\/pessoas\/([a-z0-9_-]+)\/senha$/.exec(rota);
+      if (ps && req.method === 'POST') {
+        if (!usuario(ps[1])) return json(res, 404, { error: 'Not found' });
+        limparConvitesVencidos();
+        for (const [k, c] of Object.entries(contas.convites)) if (c.tipo === 'senha' && c.login === ps[1] && !c.usadoPor) delete contas.convites[k];
+        const token = crypto.randomBytes(24).toString('base64url');
+        contas.convites[hashConvite(token)] = { tipo: 'senha', login: ps[1], criadoEm: new Date().toISOString(), expira: Date.now() + SENHA_DIAS * 864e5 };
+        await salvarContas();
+        return json(res, 200, { link: `${local(req) ? 'http' : 'https'}://${hostDe(req)}/convite/${token}`, dias: SENHA_DIAS });
       }
       const pb = /^\/api\/pessoas\/([a-z0-9_-]+)$/.exec(rota);
       if (pb && req.method === 'PUT') {

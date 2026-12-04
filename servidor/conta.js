@@ -1,7 +1,10 @@
-/* Pessoas: só aparece para o dono. Gera links de convite e pausa ou libera o acesso de quem já entrou.
-   Cada pessoa convidada tem um DinDin só dela, que começa vazio. */
+/* Minha conta: aparece para todo mundo, com o botão de sair.
+   Só o dono vê a parte de convidar pessoas (gerar link, pausar ou liberar acesso); o servidor
+   também recusa esses pedidos de quem não é o dono. Cada convidado tem um DinDin só dele. */
 (() => {
-  const ICONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>';
+  const CONTA = window.DINDIN_CONTA || {};
+  const DONO = CONTA.dono === true;
+  const ICONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>';
   const css = document.createElement('style');
   css.textContent = `
 .pp-scrim{position:fixed;inset:0;z-index:60;background:rgba(6,14,10,.5);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
@@ -22,20 +25,27 @@
 .pp-row{display:flex;gap:10px}.pp-row .pp-btn{flex:1}
 .pp h3{margin:6px 0 0;font-size:15px;font-weight:700}
 .pp ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.pp li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--surface,#f4f4f4)}
+.pp li{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:16px;background:var(--surface,#f4f4f4)}
 .pp li .n{flex:1;min-width:0}
 .pp li b{display:block;font-size:15.5px;overflow:hidden;text-overflow:ellipsis}
 .pp li small{color:var(--muted,#666);font-size:13px}
-.pp li button{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:12px;padding:9px 12px;cursor:pointer;background:var(--accent-soft,#E0F2E7);color:var(--fg,#111)}
+.pp li button{flex:none;font:inherit;font-size:13.5px;font-weight:700;border:0;border-radius:12px;padding:9px 12px;cursor:pointer;background:var(--accent-soft,#E0F2E7);color:var(--fg,#111)}
 .pp li.pausado b{opacity:.55}
-.pp .ok{color:var(--accent,#00873C);font-weight:700;font-size:14px}`;
+.pp .ok{color:var(--accent,#00873C);font-weight:700;font-size:14px}
+.pp-sec{display:flex;flex-direction:column;gap:14px;padding-top:14px;border-top:1px solid var(--line,#e5e5e5)}
+.pp-sec h3{margin:0;font-size:17px}
+.pp form{margin:0;padding-top:14px;border-top:1px solid var(--line,#e5e5e5)}
+.pp-btn.sair{width:100%;background:var(--surface,#f4f4f4);color:#C62828;box-shadow:none}`;
   document.head.appendChild(css);
 
   const scrim = document.createElement('div'); scrim.className = 'pp-scrim'; scrim.hidden = true;
   const box = document.createElement('section'); box.className = 'pp'; box.hidden = true;
   box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'pp-t');
   box.innerHTML = `
-    <div class="pp-top"><h2 id="pp-t">Pessoas</h2><button class="pp-x" type="button" aria-label="Fechar">×</button></div>
+    <div class="pp-top"><h2 id="pp-t">Minha conta</h2><button class="pp-x" type="button" aria-label="Fechar">×</button></div>
+    <p>Você entrou como <b id="pp-eu"></b>.</p>
+    <div class="pp-sec" id="pp-dono">
+    <h3>Convidar pessoas</h3>
     <p>Mande um link para alguém ter o próprio DinDin. Cada pessoa começa com o app vazio e só vê os números dela. Ninguém vê os seus.</p>
     <button class="pp-btn" type="button" id="pp-gerar">Gerar link de convite</button>
     <div class="pp-link" id="pp-link" hidden>
@@ -45,9 +55,16 @@
     </div>
     <h3>Quem já tem acesso</h3>
     <ul id="pp-lista"></ul>
-    <p id="pp-abertos"></p>`;
+    <p id="pp-abertos"></p>
+    </div>
+    <form method="post" action="/sair" id="pp-sair"><button class="pp-btn sair" type="submit">Sair deste aparelho</button></form>`;
   document.body.append(scrim, box);
   const $p = (id) => box.querySelector('#' + id);
+  $p('pp-eu').textContent = CONTA.usuario || '';
+  if (!DONO) $p('pp-dono').remove();
+  $p('pp-sair').addEventListener('submit', (e) => {
+    if (!confirm('Sair do DinDin neste aparelho? Para voltar, você vai precisar do usuário e da senha.')) e.preventDefault();
+  });
 
   const api = async (url, opts = {}) => {
     const r = await fetch(url, { credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, ...opts });
@@ -70,6 +87,16 @@
         const b = document.createElement('b'); b.textContent = p.login;
         const s = document.createElement('small'); s.textContent = (p.bloqueado ? 'Acesso pausado · ' : '') + 'desde ' + data(p.criadoEm);
         n.append(b, s);
+        const ns = document.createElement('button'); ns.type = 'button'; ns.textContent = 'Nova senha';
+        ns.addEventListener('click', async () => {
+          ns.disabled = true;
+          try {
+            const r = await api('/api/pessoas/' + encodeURIComponent(p.login) + '/senha', { method: 'POST', body: '{}' });
+            mostrarLink(r.link, `Mande este link para ${p.login} criar uma senha nova. Vale por ${r.dias} dias e uma vez só. Os lançamentos dessa pessoa continuam guardados.`,
+              `Aqui está o link para você criar uma senha nova no DinDin (usuário ${p.login}):`);
+          } catch (_) { alert('Não consegui gerar o link. Tente de novo.'); }
+          ns.disabled = false;
+        });
         const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = p.bloqueado ? 'Liberar' : 'Pausar';
         bt.addEventListener('click', async () => {
           const pausar = !p.bloqueado;
@@ -79,7 +106,7 @@
           catch (_) { alert('Não deu certo. Tente de novo.'); }
           carregar();
         });
-        li.append(n, bt); lista.append(li);
+        li.append(n, ns, bt); lista.append(li);
       }
       $p('pp-abertos').textContent = r.convitesAbertos ? `Links enviados e ainda não usados: ${r.convitesAbertos}.` : '';
     } catch (_) {
@@ -87,33 +114,39 @@
     }
   }
 
-  let link = '';
-  $p('pp-gerar').addEventListener('click', async (e) => {
+  let link = '', textoEnvio = '';
+  const CONVITE_TXT = 'Te convidei para usar o DinDin, um app para controlar o seu dinheiro. Abra o link e crie o seu acesso:';
+  function mostrarLink(url, info, texto) {
+    link = url; textoEnvio = texto;
+    $p('pp-url').value = url; $p('pp-info').textContent = info; $p('pp-link').hidden = false;
+    $p('pp-link').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  if (DONO) $p('pp-gerar').addEventListener('click', async (e) => {
     const bt = e.currentTarget; bt.disabled = true;
     try {
       const r = await api('/api/convites', { method: 'POST', body: '{}' });
-      link = r.link;
-      $p('pp-url').value = link;
-      $p('pp-info').textContent = `Este link vale por ${r.dias} dias e serve para uma pessoa só. Para convidar outra, gere outro link.`;
-      $p('pp-link').hidden = false;
+      mostrarLink(r.link, `Este link vale por ${r.dias} dias e serve para uma pessoa só. Para convidar outra, gere outro link.`, CONVITE_TXT);
       bt.textContent = 'Gerar outro link';
       carregar();
     } catch (_) { alert('Não consegui gerar o link. Tente de novo.'); }
     bt.disabled = false;
   });
-  $p('pp-copiar').addEventListener('click', async (e) => {
+  if (DONO) $p('pp-copiar').addEventListener('click', async (e) => {
     const bt = e.currentTarget;
     try { await navigator.clipboard.writeText(link); }
     catch (_) { $p('pp-url').select(); document.execCommand('copy'); }
     bt.textContent = 'Copiado!'; setTimeout(() => { bt.textContent = 'Copiar'; }, 1800);
   });
-  $p('pp-enviar').addEventListener('click', async () => {
-    const texto = 'Te convidei para usar o DinDin, um app para controlar o seu dinheiro. Abra o link e crie o seu acesso:';
+  if (DONO) $p('pp-enviar').addEventListener('click', async () => {
+    const texto = textoEnvio || CONVITE_TXT;
     if (navigator.share) { try { await navigator.share({ title: 'Convite para o DinDin', text: texto, url: link }); return; } catch (err) { if (err && err.name === 'AbortError') return; } }
     window.open('https://wa.me/?text=' + encodeURIComponent(texto + ' ' + link), '_blank', 'noopener');
   });
 
-  const abrir = () => { scrim.hidden = false; box.hidden = false; $p('pp-link').hidden = true; $p('pp-gerar').textContent = 'Gerar link de convite'; carregar(); };
+  const abrir = () => {
+    scrim.hidden = false; box.hidden = false;
+    if (DONO) { $p('pp-link').hidden = true; $p('pp-gerar').textContent = 'Gerar link de convite'; carregar(); }
+  };
   const fechar = () => { scrim.hidden = true; box.hidden = true; };
   scrim.addEventListener('click', fechar);
   box.querySelector('.pp-x').addEventListener('click', fechar);
@@ -122,10 +155,10 @@
   const acts = document.querySelector('.top-acts');
   if (acts) {
     const bt = document.createElement('button');
-    bt.className = 'ibtn'; bt.type = 'button'; bt.id = 'pessoas-btn';
-    bt.setAttribute('aria-label', 'Convidar pessoas'); bt.title = 'Convidar pessoas';
+    bt.className = 'ibtn'; bt.type = 'button'; bt.id = 'conta-btn';
+    bt.setAttribute('aria-label', 'Minha conta'); bt.title = 'Minha conta';
     bt.innerHTML = ICONE;
     bt.addEventListener('click', abrir);
-    acts.prepend(bt);
+    acts.append(bt);
   }
 })();

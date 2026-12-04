@@ -8,12 +8,12 @@ Servidor Node.js sem dependências. Ele serve a tela do DinDin, pede uma senha e
 - `tela.html`: a tela do app, gerada por `prototipo/gerar_screen.py`. Não edite à mão, rode o gerador.
 - `login.html`: a página de entrar (usuário e senha).
 - `convite.html`: a página onde a pessoa convidada cria o próprio acesso.
-- `pessoas.js`: a janela "Pessoas" (gerar convite, pausar acesso). Só vai para a tela do dono.
+- `conta.js`: a janela "Minha conta" (botão Sair para todos; convidar, senha nova e pausar acesso só para o dono).
 - `criar-senha.mjs`: gera o valor da variável `DINDIN_SENHA_HASH`.
 
 ## Convites
 
-O dono toca no bonequinho com + no topo, gera um link e manda para a pessoa. O link vale 7 dias e serve para uma pessoa só. Quem abre escolhe um usuário e uma senha e ganha um DinDin vazio, só dele. Ninguém vê os dados de outra pessoa. Na mesma janela o dono pode pausar e liberar o acesso de cada um (os dados ficam guardados).
+O dono toca no bonequinho com + no topo, gera um link e manda para a pessoa. O link vale 7 dias e serve para uma pessoa só. Quem abre escolhe um usuário e uma senha e ganha um DinDin vazio, só dele. Ninguém vê os dados de outra pessoa. Na mesma janela o dono pode pausar e liberar o acesso de cada um (os dados ficam guardados) e gerar um link de senha nova para quem esqueceu (vale 3 dias, uma vez só).
 
 ## Variáveis de ambiente
 

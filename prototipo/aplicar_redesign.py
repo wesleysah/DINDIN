@@ -287,20 +287,16 @@ s = swap(s, '<section class="sheet" id="sheet"', '<div class="toast"', f'''<sect
   </footer>
 </section>
 
-<section class="sheet" id="voicesheet" hidden role="dialog" aria-modal="true" aria-labelledby="v-title">
-  <header class="sh-head neutral">
-    <span class="grab" aria-hidden="true"></span>
-    <div class="sh-top"><h2 class="sh-title" id="v-title">Lançar por voz</h2>{X}</div>
-  </header>
-  <div class="sh-body">
-    <div class="voice-box" id="v-box">
-      <button class="mic" data-act="v-mic" aria-label="Falar">{I('mic')}</button>
-      <div class="voice-status" id="v-status" aria-live="polite">Toque no microfone e fale</div>
-      <textarea id="v-text" rows="2" placeholder="Ou escreva: recebi 800 do Aurélio"></textarea>
-      <div class="voice-ex">Exemplos:<br><i>recebi 800 do Aurélio</i> <i>paguei 150 de luz ontem</i><br><i>vou pagar 1.200 de aluguel dia 10</i></div>
-    </div>
+<section class="sheet voice-sheet" id="voicesheet" hidden role="dialog" aria-modal="true" aria-label="Lançar por voz">
+  <span class="grab" aria-hidden="true"></span>
+  {X}
+  <div class="voice-box" id="v-box">
+    <button class="mic" data-act="v-mic" aria-label="Falar">{I('mic')}</button>
+    <div class="waves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="voice-status" id="v-status" aria-live="polite">Toque para falar</div>
+    <textarea id="v-text" rows="2" placeholder="Ex.: paguei 150 de luz ontem" aria-label="Lançamento por escrito"></textarea>
+    <button class="btn primary v-ok" data-act="v-use">Preencher</button>
   </div>
-  <footer class="sh-foot"><button class="btn primary" data-act="v-use">Preencher lançamento</button></footer>
 </section>
 ''', 'pop-ups')
 
