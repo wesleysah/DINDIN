@@ -1631,16 +1631,23 @@ try{ if(localStorage.getItem('dindin-ocultar')==='1') setHide(true); }catch(_){}
    Ouve a frase (reconhecimento de fala do próprio navegador, em pt-BR), entende tipo, valor,
    nome, data e categoria, e ABRE O FORMULÁRIO PREENCHIDO. Nada é salvo sem tocar em Salvar. */
 const SRec=window.SpeechRecognition||window.webkitSpeechRecognition;
-/* No iPhone (principalmente aberto pelo ícone da tela inicial) o reconhecimento do navegador não
-   funciona. Nesse caso, quando o site tem o serviço de voz ligado (DINDIN_VOZ_SERVIDOR), o botão
-   GRAVA o áudio e o servidor transforma em texto. Sem isso, usa o microfone do próprio teclado. */
+/* Quando o site tem o serviço de voz ligado (DINDIN_VOZ_SERVIDOR), o botão GRAVA o áudio e o
+   servidor transforma em texto, em qualquer aparelho: o reconhecimento do próprio navegador falha
+   em muitos celulares (iPhone pelo ícone, vários Android) sem avisar. Sem o serviço, usa o do
+   navegador; e, se nada der, o microfone do próprio teclado. */
 const V_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const V_IOS_APP=window.navigator.standalone===true;
 const V_TECLADO='Use o microfone do teclado';
 let vRec=null, vListening=false, vFalhou=false, vErro='', vInicio=0;
 const vPodeGravar=()=>window.DINDIN_VOZ_SERVIDOR===true&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&typeof MediaRecorder!=='undefined';
-const vUsaGravacao=()=>vPodeGravar()&&(V_IOS||V_IOS_APP||!SRec||vFalhou);
+const vUsaGravacao=()=>vPodeGravar();
 const vTemVoz=()=>vUsaGravacao()||(!!SRec&&!V_IOS_APP&&!vFalhou);
+/* Avisa o servidor quando a voz falha neste aparelho (só o motivo e o tipo de aparelho, sem o áudio
+   e sem dizer quem é), para dar para descobrir o que está acontecendo. */
+function vRelato(motivo){
+  try{ fetch('/api/voz/falha',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({motivo:String(motivo).slice(0,60),app:V_IOS_APP||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)})}).catch(()=>{}); }catch(_){}
+}
 function vModoTeclado(msg){ vFalhou=true; $('v-box').classList.add('teclado'); $('v-status').textContent=msg||V_TECLADO; }
 function openVoice(){
   closeSheets();
@@ -1648,7 +1655,7 @@ function openVoice(){
   const box=$('v-box'); box.classList.remove('teclado','pensando'); box.style.removeProperty('--nivel');
   $('scrim').hidden=false; $('voicesheet').hidden=false;
   if(vTemVoz()){ $('v-status').textContent='Toque para falar'; startVoice(); }
-  else vModoTeclado();
+  else { vRelato(window.DINDIN_VOZ_SERVIDOR!==true?'servico-desligado':!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)?'sem-acesso-microfone':typeof MediaRecorder==='undefined'?'sem-gravador':'sem-voz'); vModoTeclado(); }
 }
 function startVoice(){
   if(vListening) return;
@@ -1691,8 +1698,9 @@ async function gravarVoz(){
   try{ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }
   catch(e){
     parado(); fecharCtx();
-    if(e&&e.name==='NotAllowedError') $('v-status').textContent='Libere o microfone nos Ajustes e toque de novo';
-    else vModoTeclado();
+    vRelato('microfone:'+(e&&e.name||'erro'));
+    if(e&&e.name==='NotAllowedError') $('v-status').textContent='Libere o microfone para o navegador e toque de novo';
+    else vModoTeclado('Não consegui usar o microfone. Use o do teclado');
     return;
   }
   const soltar=()=>{ stream.getTracks().forEach(t=>t.stop()); fecharCtx(); };
@@ -1701,7 +1709,7 @@ async function gravarVoz(){
     .find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
   let rec;
   try{ rec=tipo?new MediaRecorder(stream,{mimeType:tipo}):new MediaRecorder(stream); }
-  catch(_){ soltar(); parado(); vModoTeclado(); return; }
+  catch(e){ vRelato('gravador:'+(e&&e.name||'erro')+':'+tipo); soltar(); parado(); vModoTeclado(); return; }
   const partes=[]; let cancelado=false, timer=null, vad=null;
   const terminar=()=>{ clearTimeout(timer); clearInterval(vad); if(rec.state!=='inactive') try{ rec.stop(); }catch(_){} };
   vRec={ stop:terminar, abort:()=>{ cancelado=true; terminar(); } };
@@ -1710,7 +1718,7 @@ async function gravarVoz(){
     soltar(); parado();
     if(cancelado||$('voicesheet').hidden) return;
     const blob=new Blob(partes,{type:(rec.mimeType||tipo||'audio/mp4').split(';')[0]});
-    if(blob.size<1200){ $('v-status').textContent='Não ouvi. Toque e fale de novo'; return; }
+    if(blob.size<1200){ vRelato('audio-vazio:'+blob.size+':'+blob.type); $('v-status').textContent='Não ouvi. Toque e fale de novo'; return; }
     $('v-status').textContent='Entendendo…'; $('v-box').classList.add('pensando');
     try{
       const r=await fetch('/api/voz',{method:'POST',headers:{'Content-Type':blob.type||'application/octet-stream'},body:blob});
@@ -1718,13 +1726,13 @@ async function gravarVoz(){
       $('v-box').classList.remove('pensando');
       if($('voicesheet').hidden) return;
       if(r.status===429){ $('v-status').textContent='Muitas gravações seguidas. Espere um pouco'; return; }
-      if(!r.ok) throw new Error(String(r.status));
+      if(!r.ok){ vRelato('servidor:'+r.status+':'+blob.type); throw new Error(String(r.status)); }
       const txt=String(j.texto||'').trim();
       if(!txt){ $('v-status').textContent='Não entendi. Toque e fale de novo'; return; }
       $('v-text').value=txt; useVoice();
-    }catch(_){ $('v-box').classList.remove('pensando'); if(!$('voicesheet').hidden) $('v-status').textContent='Não entendi. Toque e fale de novo'; }
+    }catch(e){ if(!/^\d+$/.test(String(e&&e.message))) vRelato('rede'); $('v-box').classList.remove('pensando'); if(!$('voicesheet').hidden) $('v-status').textContent='Não entendi. Toque e fale de novo'; }
   };
-  try{ rec.start(); }catch(_){ soltar(); parado(); vModoTeclado(); return; }
+  try{ rec.start(); }catch(e){ vRelato('iniciar:'+(e&&e.name||'erro')); soltar(); parado(); vModoTeclado(); return; }
   $('v-status').textContent='Ouvindo…';
   timer=setTimeout(terminar,20000);
   /* Silêncio depois da fala: termina sozinho. Sem nenhuma fala em 8 segundos: termina também. */

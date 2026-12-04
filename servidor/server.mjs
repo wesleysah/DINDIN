@@ -302,6 +302,15 @@ function vozLiberada(login) {
   return ++u.n <= VOZ_POR_HORA;
 }
 const EXT_AUDIO = { 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/mpeg': 'mp3' };
+// Tipo de aparelho e navegador, em poucas palavras, para os avisos de voz no log.
+function aparelhoDe(req) {
+  const ua = String(req.headers['user-agent'] || '');
+  const sis = /iPhone|iPad|iPod/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Macintosh/.test(ua) ? 'Mac' : 'outro';
+  const nav = /Instagram/.test(ua) ? 'Instagram' : /FBAN|FBAV/.test(ua) ? 'Facebook' : /WhatsApp/.test(ua) ? 'WhatsApp'
+    : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /EdgA?\/|EdgiOS/.test(ua) ? 'Edge' : /CriOS|Chrome\//.test(ua) ? 'Chrome'
+    : /FxiOS|Firefox/.test(ua) ? 'Firefox' : /Safari/.test(ua) ? 'Safari' : 'outro';
+  return `${sis}/${nav}`;
+}
 async function transcrever(audio, tipo) {
   const form = new FormData();
   form.append('model_id', VOZ_MODELO);
@@ -466,8 +475,24 @@ const servidor = http.createServer(async (req, res) => {
       try { audio = await lerBytes(req, 5_000_000); } catch (e) { return json(res, e.status || 400, { error: 'Bad audio' }); }
       if (audio.length < 500) return json(res, 400, { error: 'Too short' });
       const tipo = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
-      try { return json(res, 200, { texto: await transcrever(audio, EXT_AUDIO[tipo] ? tipo : 'audio/mp4') }); }
-      catch (e) { console.error('voz:', e.message); return json(res, 502, { error: 'Transcription failed' }); }
+      try {
+        const texto = await transcrever(audio, EXT_AUDIO[tipo] ? tipo : 'audio/mp4');
+        console.log(`voz: ok (${eu.dono ? 'dono' : 'convidado'}, ${aparelhoDe(req)}, ${tipo || 'sem tipo'}, ${audio.length} bytes${texto ? '' : ', sem texto'})`);
+        return json(res, 200, { texto });
+      }
+      catch (e) { console.error(`voz: (${eu.dono ? 'dono' : 'convidado'}, ${aparelhoDe(req)}, ${tipo || 'sem tipo'})`, e.message); return json(res, 502, { error: 'Transcription failed' }); }
+    }
+    // O app avisa quando a voz falha no aparelho (só o motivo e o tipo de aparelho; nada de quem é).
+    if (rota === '/api/voz/falha' && req.method === 'POST') {
+      const eu = quem(req);
+      if (!eu) return json(res, 401, { error: 'Unauthorized' });
+      if (!origemOk(req)) return json(res, 403, { error: 'Invalid origin' });
+      if (!envioLiberado('falha:' + eu.login, 20)) return json(res, 429, { error: 'Too many' });
+      let body = {};
+      try { body = JSON.parse(await lerCorpo(req, 1024)); } catch {}
+      const motivo = String(body?.motivo || '?').replace(/[^\w:./;=-]/g, '').slice(0, 60);
+      console.log(`voz-falhou: ${motivo} (${eu.dono ? 'dono' : 'convidado'}, ${aparelhoDe(req)}${body?.app ? ', pelo ícone' : ', no navegador'})`);
+      return json(res, 200, { ok: true });
     }
 
     // Só o dono: gerar link de convite. Ele não vê quem entrou nem nada das contas.
