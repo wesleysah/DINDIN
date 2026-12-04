@@ -33,6 +33,10 @@ const NOINDEX = 'noindex, nofollow, noarchive';
 const VAZIO = { lanc: {}, fixas: {}, cats: null, clientes: {} };
 const DONO = (process.env.DINDIN_DONO || 'wesley').trim().toLowerCase();
 const USUARIO_OK = /^[a-z0-9][a-z0-9_-]{2,19}$/;
+// Voz: a gravação feita no app vira texto na ElevenLabs (Speech to Text). Só liga com a chave.
+const vozChave = () => (process.env.ELEVENLABS_API_KEY || '').trim();
+const VOZ_MODELO = (process.env.DINDIN_VOZ_MODELO || 'scribe_v2').trim();
+const VOZ_POR_HORA = 60;
 const RESERVADOS = new Set([DONO, 'admin', 'dono', 'root', 'dindin', 'sistema']);
 
 const TELA = fs.readFileSync(path.join(AQUI, 'tela.html'), 'utf8');
@@ -147,7 +151,8 @@ function paginaConvite(res, status, token, txt, usuario = '') {
     .replace('{{FORM}}', valido ? '' : 'hidden'));
 }
 
-function lerCorpo(req, limite) {
+const lerCorpo = (req, limite) => lerBytes(req, limite).then((b) => b.toString('utf8'));
+function lerBytes(req, limite) {
   return new Promise((ok, falha) => {
     // Passou do limite: para de guardar, mas lê o resto para conseguir responder 413
     // (só corta a conexão se o envio for absurdamente maior).
@@ -158,7 +163,7 @@ function lerCorpo(req, limite) {
       if (tam <= limite) partes.push(c);
       else if (tam > limite * 10) { falha(grande()); req.destroy(); }
     });
-    req.on('end', () => (tam > limite ? falha(grande()) : ok(Buffer.concat(partes).toString('utf8'))));
+    req.on('end', () => (tam > limite ? falha(grande()) : ok(Buffer.concat(partes))));
     req.on('error', falha);
   });
 }
@@ -216,6 +221,30 @@ function limparConvitesVencidos() {
   for (const [k, c] of Object.entries(contas.convites)) if (!c.usadoPor && c.expira < Date.now()) delete contas.convites[k];
 }
 
+// Limite de gravações por pessoa, para ninguém gastar os créditos de voz sem querer.
+const usoVoz = new Map();
+function vozLiberada(login) {
+  const agora = Date.now(), u = usoVoz.get(login);
+  if (!u || u.ate < agora) { usoVoz.set(login, { n: 1, ate: agora + 36e5 }); return true; }
+  return ++u.n <= VOZ_POR_HORA;
+}
+const EXT_AUDIO = { 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/mpeg': 'mp3' };
+async function transcrever(audio, tipo) {
+  const form = new FormData();
+  form.append('model_id', VOZ_MODELO);
+  form.append('language_code', 'por');
+  form.append('tag_audio_events', 'false');
+  form.append('diarize', 'false');
+  form.append('timestamps_granularity', 'none');
+  form.append('file', new Blob([audio], { type: tipo }), 'fala.' + (EXT_AUDIO[tipo] || 'm4a'));
+  const r = await fetch(process.env.DINDIN_VOZ_URL || 'https://api.elevenlabs.io/v1/speech-to-text', {
+    method: 'POST', headers: { 'xi-api-key': vozChave() }, body: form, signal: AbortSignal.timeout(30000),
+  });
+  if (!r.ok) throw new Error(`ElevenLabs respondeu ${r.status}: ${(await r.text()).slice(0, 300)}`);
+  const j = await r.json();
+  return String(j.text || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
 const objeto = (v) => v && typeof v === 'object' && !Array.isArray(v);
 
 const servidor = http.createServer(async (req, res) => {
@@ -270,7 +299,9 @@ const servidor = http.createServer(async (req, res) => {
     if (rota === '/' && (req.method === 'GET' || req.method === 'HEAD')) {
       const eu = quem(req);
       if (!eu) return envia(res, 302, '', { Location: '/entrar' });
-      return envia(res, 200, req.method === 'HEAD' ? '' : eu.dono ? TELA_DONO : TELA,
+      let tela = eu.dono ? TELA_DONO : TELA;
+      if (vozChave()) tela = tela.replace('</head>', () => '<script>window.DINDIN_VOZ_SERVIDOR=true;</script>\n</head>');
+      return envia(res, 200, req.method === 'HEAD' ? '' : tela,
         { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store' });
     }
 
@@ -294,6 +325,20 @@ const servidor = http.createServer(async (req, res) => {
         return nova === null ? json(res, 409, { error: 'Conflict' }) : json(res, 200, { revision: nova });
       }
       return json(res, 405, { error: 'Method not allowed' });
+    }
+
+    if (rota === '/api/voz' && req.method === 'POST') {
+      const eu = quem(req);
+      if (!eu) return json(res, 401, { error: 'Unauthorized' });
+      if (!origemOk(req)) return json(res, 403, { error: 'Invalid origin' });
+      if (!vozChave()) return json(res, 503, { error: 'Voice off' });
+      if (!vozLiberada(eu.login)) return json(res, 429, { error: 'Too many' });
+      let audio;
+      try { audio = await lerBytes(req, 5_000_000); } catch (e) { return json(res, e.status || 400, { error: 'Bad audio' }); }
+      if (audio.length < 500) return json(res, 400, { error: 'Too short' });
+      const tipo = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+      try { return json(res, 200, { texto: await transcrever(audio, EXT_AUDIO[tipo] ? tipo : 'audio/mp4') }); }
+      catch (e) { console.error('voz:', e.message); return json(res, 502, { error: 'Transcription failed' }); }
     }
 
     // Só o dono: convidar pessoas e pausar ou liberar o acesso delas.
@@ -341,5 +386,5 @@ const servidor = http.createServer(async (req, res) => {
 });
 
 servidor.listen(PORTA, () => {
-  console.log(`DinDin rodando na porta ${PORTA}. Dados em ${DADOS}. Usuário do dono: ${DONO}.${senhaDono() ? '' : ' ATENÇÃO: DINDIN_SENHA_HASH não configurada.'}`);
+  console.log(`DinDin rodando na porta ${PORTA}. Dados em ${DADOS}. Usuário do dono: ${DONO}. Voz: ${vozChave() ? 'ligada' : 'desligada (falta ELEVENLABS_API_KEY)'}.${senhaDono() ? '' : ' ATENÇÃO: DINDIN_SENHA_HASH não configurada.'}`);
 });

@@ -21,6 +21,8 @@ O dono toca no bonequinho com + no topo, gera um link e manda para a pessoa. O l
 | --- | --- |
 | `DINDIN_SENHA_HASH` | Obrigatória. Senha do dono: saída de `node criar-senha.mjs` (a parte depois do `=`). |
 | `DINDIN_DONO` | Opcional. Usuário do dono na página de entrar. Padrão: `wesley`. |
+| `ELEVENLABS_API_KEY` | Opcional. Liga a gravação de voz no iPhone: o app grava e a ElevenLabs transforma em texto. Sem ela, o iPhone usa o microfone do teclado. Gasta créditos da conta (no máximo 60 gravações por pessoa por hora). |
+| `DINDIN_VOZ_MODELO` | Opcional. Modelo de voz da ElevenLabs. Padrão: `scribe_v2`. |
 | `DINDIN_DADOS` | Opcional. Pasta dos dados. Padrão: `~/dindin-dados`, fora do site. |
 | `PORT` | A Hostinger define sozinha. |
 

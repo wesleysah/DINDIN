@@ -2,22 +2,27 @@
    Ouve a frase (reconhecimento de fala do próprio navegador, em pt-BR), entende tipo, valor,
    nome, data e categoria, e ABRE O FORMULÁRIO PREENCHIDO. Nada é salvo sem tocar em Salvar. */
 const SRec=window.SpeechRecognition||window.webkitSpeechRecognition;
-/* No iPhone, com o DinDin aberto pela tela inicial, o reconhecimento do navegador não funciona:
-   nesse caso (e quando ele falhar neste aparelho) usa o microfone do próprio teclado. */
+/* No iPhone (principalmente aberto pelo ícone da tela inicial) o reconhecimento do navegador não
+   funciona. Nesse caso, quando o site tem o serviço de voz ligado (DINDIN_VOZ_SERVIDOR), o botão
+   GRAVA o áudio e o servidor transforma em texto. Sem isso, usa o microfone do próprio teclado. */
+const V_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const V_IOS_APP=window.navigator.standalone===true;
 const V_TECLADO='Toque no campo abaixo e use o microfone do teclado';
 let vRec=null, vListening=false, vFalhou=false, vErro='', vInicio=0;
-const vTemVoz=()=>!!SRec&&!V_IOS_APP&&!vFalhou;
+const vPodeGravar=()=>window.DINDIN_VOZ_SERVIDOR===true&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&typeof MediaRecorder!=='undefined';
+const vUsaGravacao=()=>vPodeGravar()&&(V_IOS||V_IOS_APP||!SRec||vFalhou);
+const vTemVoz=()=>vUsaGravacao()||(!!SRec&&!V_IOS_APP&&!vFalhou);
 function vModoTeclado(msg){ vFalhou=true; $('v-status').textContent=msg||V_TECLADO; }
 function openVoice(){
   closeSheets();
   $('v-text').value='';
   $('v-status').textContent=vTemVoz()?'Toque no microfone e fale':V_TECLADO;
   $('scrim').hidden=false; $('voicesheet').hidden=false;
-  if(vTemVoz()) startVoice(); else setTimeout(()=>$('v-text').focus(),60);
+  if(vTemVoz()) startVoice(); else $('v-text').focus();
 }
 function startVoice(){
   if(vListening) return;
+  if(vUsaGravacao()) return gravarVoz();
   if(!vTemVoz()){ $('v-status').textContent=V_TECLADO; $('v-text').focus(); return; }
   try{ vRec=new SRec(); }catch(_){ vModoTeclado(); return; }
   vRec.lang='pt-BR'; vRec.interimResults=true; vRec.continuous=false; vRec.maxAlternatives=1;
@@ -28,6 +33,7 @@ function startVoice(){
     if(vErro==='aborted') return;
     if(vErro==='not-allowed') $('v-status').textContent='O microfone está bloqueado. Libere o microfone para este site (no cadeado ao lado do endereço) e toque no microfone de novo.';
     else if(vErro==='no-speech') $('v-status').textContent='Não ouvi nada. Toque no microfone e fale perto do celular.';
+    else if(vPodeGravar()){ vFalhou=true; $('v-status').textContent='Toque no microfone e fale'; }
     else vModoTeclado('O microfone do site não funcionou neste aparelho. '+V_TECLADO+'.');
   };
   vRec.onend=()=>{
@@ -35,11 +41,73 @@ function startVoice(){
     if($('voicesheet').hidden) return;
     if($('v-text').value.trim()){ useVoice(); return; }
     /* Terminou na hora, sem ouvir nada e sem dizer o motivo: este navegador não está ouvindo. */
-    if(!vErro&&Date.now()-vInicio<1500) vModoTeclado('O microfone do site não funcionou neste aparelho. '+V_TECLADO+'.');
+    if(!vErro&&Date.now()-vInicio<1500){
+      if(vPodeGravar()){ vFalhou=true; $('v-status').textContent='Toque no microfone e fale'; }
+      else vModoTeclado('O microfone do site não funcionou neste aparelho. '+V_TECLADO+'.');
+    }
     else if(!vErro) $('v-status').textContent='Não ouvi nada. Toque no microfone e fale perto do celular.';
   };
   vListening=true; vInicio=Date.now(); $('v-box').classList.add('listening'); $('v-status').textContent='Ouvindo...';
   try{ vRec.start(); }catch(_){ vListening=false; $('v-box').classList.remove('listening'); vModoTeclado(); }
+}
+/* Grava a fala e manda para o servidor transformar em texto. Para sozinho quando a pessoa fica
+   em silêncio, ou quando toca no microfone de novo (máximo de 20 segundos). */
+async function gravarVoz(){
+  vListening=true; vRec=null; $('v-box').classList.add('listening'); $('v-status').textContent='Abrindo o microfone...';
+  let ctx=null; try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC) ctx=new AC(); }catch(_){}
+  const fecharCtx=()=>{ if(ctx){ try{ ctx.close(); }catch(_){} ctx=null; } };
+  const parado=()=>{ vListening=false; $('v-box').classList.remove('listening'); };
+  let stream;
+  try{ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }
+  catch(e){
+    parado(); fecharCtx();
+    $('v-status').textContent=e&&e.name==='NotAllowedError'
+      ?'O microfone está bloqueado para o DinDin. No iPhone: Ajustes > Apps > Safari > Microfone > Perguntar. Depois toque no microfone de novo.'
+      :'Não consegui abrir o microfone. '+V_TECLADO+'.';
+    return;
+  }
+  const soltar=()=>{ stream.getTracks().forEach(t=>t.stop()); fecharCtx(); };
+  if($('voicesheet').hidden||!vListening){ soltar(); parado(); return; }
+  const tipo=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus']
+    .find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  let rec;
+  try{ rec=tipo?new MediaRecorder(stream,{mimeType:tipo}):new MediaRecorder(stream); }
+  catch(_){ soltar(); parado(); vModoTeclado('Não consegui gravar neste aparelho. '+V_TECLADO+'.'); return; }
+  const partes=[]; let cancelado=false, timer=null, vad=null;
+  const terminar=()=>{ clearTimeout(timer); clearInterval(vad); if(rec.state!=='inactive') try{ rec.stop(); }catch(_){} };
+  vRec={ stop:terminar, abort:()=>{ cancelado=true; terminar(); } };
+  rec.ondataavailable=e=>{ if(e.data&&e.data.size) partes.push(e.data); };
+  rec.onstop=async()=>{
+    soltar(); parado();
+    if(cancelado||$('voicesheet').hidden) return;
+    const blob=new Blob(partes,{type:(rec.mimeType||tipo||'audio/mp4').split(';')[0]});
+    if(blob.size<1200){ $('v-status').textContent='Não ouvi nada. Toque no microfone e fale.'; return; }
+    $('v-status').textContent='Entendendo...';
+    try{
+      const r=await fetch('/api/voz',{method:'POST',headers:{'Content-Type':blob.type||'application/octet-stream'},body:blob});
+      const j=await r.json().catch(()=>({}));
+      if($('voicesheet').hidden) return;
+      if(r.status===429){ $('v-status').textContent='Muitas gravações seguidas. Espere um pouco ou escreva abaixo.'; return; }
+      if(!r.ok) throw new Error(String(r.status));
+      const txt=String(j.texto||'').trim();
+      if(!txt){ $('v-status').textContent='Não entendi. Toque no microfone e fale de novo.'; return; }
+      $('v-text').value=txt; useVoice();
+    }catch(_){ if(!$('voicesheet').hidden) $('v-status').textContent='Não consegui entender agora. Toque no microfone e tente de novo, ou escreva abaixo.'; }
+  };
+  try{ rec.start(); }catch(_){ soltar(); parado(); vModoTeclado('Não consegui gravar neste aparelho. '+V_TECLADO+'.'); return; }
+  $('v-status').textContent='Ouvindo... Fale e depois toque no microfone para terminar.';
+  timer=setTimeout(terminar,20000);
+  /* Silêncio depois da fala: termina sozinho. Sem nenhuma fala em 8 segundos: termina também. */
+  if(ctx){ try{
+    if(ctx.state==='suspended') ctx.resume();
+    const an=ctx.createAnalyser(); an.fftSize=1024; ctx.createMediaStreamSource(stream).connect(an);
+    const buf=new Float32Array(an.fftSize); const ini=Date.now(); let falou=false, ultima=ini;
+    vad=setInterval(()=>{
+      an.getFloatTimeDomainData(buf); let s=0; for(let i=0;i<buf.length;i++) s+=buf[i]*buf[i];
+      if(Math.sqrt(s/buf.length)>0.02){ falou=true; ultima=Date.now(); }
+      if((falou&&Date.now()-ultima>1600)||(!falou&&Date.now()-ini>8000)) terminar();
+    },100);
+  }catch(_){} }
 }
 function stopVoice(){
   if(vRec&&vListening){ try{ vRec.abort(); }catch(_){} }
