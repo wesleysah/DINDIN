@@ -45,9 +45,18 @@ const CONVITE = fs.readFileSync(path.join(AQUI, 'convite.html'), 'utf8');
 const RECUPERAR = fs.readFileSync(path.join(AQUI, 'recuperar.html'), 'utf8');
 const CONTA_JS = fs.readFileSync(path.join(AQUI, 'conta.js'), 'utf8');
 // A tela ganha o botão "Minha conta" (com Sair). A parte de convidar só aparece para o dono.
+// Ícone e manifesto para colocar o DinDin na tela inicial do celular (públicos: não têm dados).
+const ICONE = (() => { const m = /rel="apple-touch-icon" href="data:image\/jpeg;base64,([^"]+)"/.exec(TELA); return m ? Buffer.from(m[1], 'base64') : null; })();
+const MANIFESTO = JSON.stringify({
+  name: 'DinDin Pessoal', short_name: 'DinDin', lang: 'pt-BR', start_url: '/', scope: '/', display: 'standalone',
+  background_color: '#00873C', theme_color: '#006A2F',
+  icons: ICONE ? [{ src: '/icone.jpg', sizes: '1254x1254', type: 'image/jpeg', purpose: 'any' }] : [],
+});
+const LINK_MANIFESTO = '<link rel="manifest" href="/manifest.webmanifest">';
+
 function telaDe(eu) {
   const conta = JSON.stringify({ usuario: eu.dono ? eu.login : (usuario(eu.login).email || eu.login), dono: eu.dono }).replace(/</g, '\\u003c');
-  let tela = TELA.replace(/<\/body>(?![\s\S]*<\/body>)/, () => `<script>window.DINDIN_CONTA=${conta};</script>\n<script>${CONTA_JS}</script>\n</body>`);
+  let tela = TELA.replace('</head>', () => LINK_MANIFESTO + '\n</head>').replace(/<\/body>(?![\s\S]*<\/body>)/, () => `<script>window.DINDIN_CONTA=${conta};</script>\n<script>${CONTA_JS}</script>\n</body>`);
   if (vozChave()) tela = tela.replace('</head>', () => '<script>window.DINDIN_VOZ_SERVIDOR=true;</script>\n</head>');
   return tela;
 }
@@ -154,7 +163,7 @@ function paginaConvite(res, status, token, txt, email = '') {
     .replace('<!--AVISO-->', () => aviso(c ? txt : 'Este link não vale mais. Peça um link novo para quem te convidou.'))
     .replace('{{EMAIL}}', () => esc(email))
     .replace('{{ACAO}}', () => '/convite/' + esc(token))
-    .replace('{{FORM}}', c ? '' : 'hidden'));
+    .replaceAll('{{FORM}}', c ? '' : 'hidden'));
 }
 // Esqueci minha senha: passo 1 (e-mail) e passo 2 (código + senha nova) na mesma página.
 function paginaRecuperar(res, status, txt, { passo = 1, email = '', ok = '' } = {}) {
@@ -316,6 +325,8 @@ const servidor = http.createServer(async (req, res) => {
   const rota = url.pathname;
   try {
     if (rota === '/robots.txt') return envia(res, 200, 'User-agent: *\nDisallow: /\n', { 'Content-Type': 'text/plain' });
+    if (rota === '/manifest.webmanifest') return envia(res, 200, MANIFESTO, { 'Content-Type': 'application/manifest+json; charset=utf-8', 'Cache-Control': 'public, max-age=86400' });
+    if (rota === '/icone.jpg' && ICONE) return envia(res, 200, ICONE, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400' });
 
     if (rota === '/entrar' && req.method === 'GET') {
       if (quem(req)) return envia(res, 302, '', { Location: '/' });

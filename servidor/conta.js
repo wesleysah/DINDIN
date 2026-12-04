@@ -66,6 +66,9 @@
       </form>
       <p id="pp-email-msg" aria-live="polite"></p>
     </div>
+    <div class="pp-sec">
+      <button class="pp-btn sec" type="button" id="pp-inicio">Como colocar na tela inicial</button>
+    </div>
     <form method="post" action="/sair" class="sair" id="pp-sair"><button class="pp-btn sair" type="submit">Sair deste aparelho</button></form>`;
   document.body.append(scrim, box);
   const $p = (id) => box.querySelector('#' + id);
@@ -84,7 +87,7 @@
 
   // Dono: gerar e mandar convite.
   let link = '';
-  const CONVITE_TXT = 'Te convidei para usar o DinDin, um app para controlar o seu dinheiro. Abra o link e crie o seu acesso:';
+  const CONVITE_TXT = 'Te convidei para usar o DinDin, um app para controlar o seu dinheiro. Abra o link no Safari (iPhone) ou no Chrome (Android) e crie o seu acesso:';
   if (DONO) {
     $p('pp-gerar').addEventListener('click', async (e) => {
       const bt = e.currentTarget; bt.disabled = true;
@@ -129,6 +132,8 @@
     });
   }
 
+  $p('pp-inicio').addEventListener('click', () => { fechar(); if (window.DINDIN_TELA_INICIAL) window.DINDIN_TELA_INICIAL(); });
+
   const abrir = () => {
     scrim.hidden = false; box.hidden = false;
     if (DONO) { $p('pp-link').hidden = true; $p('pp-gerar').textContent = 'Gerar link de convite'; }
@@ -148,4 +153,95 @@
     bt.addEventListener('click', abrir);
     acts.append(bt);
   }
+})();
+
+/* Tela inicial: uma barrinha (só quando o DinDin está aberto no navegador) e uma janela que
+   explica, para o celular da pessoa, como pôr o ícone do DinDin junto dos outros apps. */
+(() => {
+  const ua = navigator.userAgent || '';
+  const IOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const ANDROID = /Android/.test(ua);
+  const SAFARI = IOS && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|Instagram|FBAN|FBAV|Line\//.test(ua);
+  const INSTALADO = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  const SEM_BARRA = 'dindin_sem_barra_inicio';
+  let pedidoInstalar = null; // Android/Chrome: botão "Instalar agora" quando o navegador deixa
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pedidoInstalar = e; const b = document.getElementById('ti-instalar'); if (b) b.hidden = false; });
+
+  const css = document.createElement('style');
+  css.textContent = `
+.ti-barra{display:flex;align-items:center;gap:10px;margin:2px 0 12px;padding:6px 6px 6px 14px;border-radius:16px;background:var(--accent-soft,#E0F2E7);color:var(--fg,#111)}
+.ti-barra button.abre{flex:1;display:flex;align-items:center;gap:10px;min-height:40px;border:0;background:none;color:inherit;font:inherit;font-size:14.5px;font-weight:700;text-align:left;cursor:pointer;padding:0}
+.ti-barra svg{flex:none;width:20px;height:20px;color:var(--accent,#00873C)}
+.ti-barra .seta{margin-left:auto;color:var(--muted,#666);font-size:20px;font-weight:400}
+.ti-barra button.x{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--muted,#666);font-size:20px;cursor:pointer}
+.ti ol{margin:0;padding:0;list-style:none;counter-reset:p;display:flex;flex-direction:column;gap:12px}
+.ti li{counter-increment:p;display:flex;gap:12px;align-items:flex-start;font-size:15.5px;line-height:1.45;color:var(--fg,#111)}
+.ti li::before{content:counter(p);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent,#00873C);color:#fff;font-weight:800;font-size:14px}
+.ti .ic{color:var(--fg,#111);display:inline-grid;place-items:center;vertical-align:-5px;width:24px;height:24px;border-radius:7px;background:var(--surface,#f1f1f1);border:1px solid var(--line,#ddd);margin:0 2px}
+.ti .ic svg{width:15px;height:15px}
+.ti .nota{padding:12px 14px;border-radius:14px;background:var(--surface,#f4f4f4);color:var(--fg,#111);font-size:14px}
+.ti details summary{cursor:pointer;color:var(--accent,#00873C);font-weight:700;font-size:14.5px;padding:6px 0}
+.ti details[open] summary{margin-bottom:12px}
+.ti h3{margin:0 0 10px;font-size:16px}`;
+  document.head.appendChild(css);
+
+  const COMPARTILHAR = '<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span>';
+  const PONTOS_V = '<span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></span>';
+  const PONTOS_H = '<span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></span>';
+  const PASSOS_IOS = `<ol>
+      <li><span>No Safari, toque no botão Compartilhar ${COMPARTILHAR} na barra de baixo. Se ele não aparecer, toque antes nos três pontinhos ${PONTOS_H}.</span></li>
+      <li><span>Role a lista e toque em <b>Adicionar à Tela de Início</b>.</span></li>
+      <li><span>Toque em <b>Adicionar</b>. O ícone do DinDin aparece junto dos seus apps.</span></li>
+    </ol>`;
+  const PASSOS_ANDROID = `<ol>
+      <li><span>No Chrome, toque nos três pontinhos ${PONTOS_V} no canto de cima.</span></li>
+      <li><span>Toque em <b>Adicionar à tela inicial</b>. Em alguns celulares aparece <b>Instalar app</b>.</span></li>
+      <li><span>Toque em <b>Adicionar</b> ou <b>Instalar</b>. O ícone do DinDin aparece junto dos seus apps.</span></li>
+    </ol>`;
+
+  let corpo;
+  if (INSTALADO) corpo = `<p class="nota">O DinDin já está na sua tela inicial. Para abrir, é só tocar no ícone dele.</p>`;
+  else if (IOS) corpo = (SAFARI ? '' : `<p class="nota">Abra este site no <b>Safari</b> primeiro. Por outro navegador ou dentro de outro app, o iPhone não deixa pôr na tela inicial.</p>`) + PASSOS_IOS;
+  else if (ANDROID) corpo = PASSOS_ANDROID;
+  else corpo = `<p class="nota">Faça isso no celular: abra o DinDin no navegador do celular e siga o passo a passo.</p>
+    <div><h3>iPhone (Safari)</h3>${PASSOS_IOS}</div><div><h3>Android (Chrome)</h3>${PASSOS_ANDROID}</div>`;
+  if (IOS && !INSTALADO) corpo += `<details><summary>Tem Android?</summary>${PASSOS_ANDROID}</details>`;
+  if (ANDROID && !INSTALADO) corpo += `<details><summary>Tem iPhone?</summary>${PASSOS_IOS}</details>`;
+
+  const scrim = document.createElement('div'); scrim.className = 'pp-scrim'; scrim.hidden = true;
+  const box = document.createElement('section'); box.className = 'pp ti'; box.hidden = true;
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'ti-t');
+  box.innerHTML = `
+    <div class="pp-top"><h2 id="ti-t">Colocar na tela inicial</h2><button class="pp-x" type="button" aria-label="Fechar">×</button></div>
+    <p>Assim o DinDin abre direto, como um app, sem precisar procurar o site.</p>
+    <button class="pp-btn" type="button" id="ti-instalar" hidden>Instalar agora</button>
+    ${corpo}
+    <button class="pp-btn sec" type="button" id="ti-ok">Entendi</button>`;
+  document.body.append(scrim, box);
+  const fechar = () => { scrim.hidden = true; box.hidden = true; };
+  const abrir = () => { scrim.hidden = false; box.hidden = false; box.scrollTop = 0; if (pedidoInstalar) box.querySelector('#ti-instalar').hidden = false; };
+  window.DINDIN_TELA_INICIAL = abrir;
+  scrim.addEventListener('click', fechar);
+  box.querySelector('.pp-x').addEventListener('click', fechar);
+  box.querySelector('#ti-ok').addEventListener('click', fechar);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) fechar(); });
+  box.querySelector('#ti-instalar').addEventListener('click', async (e) => {
+    if (!pedidoInstalar) return;
+    pedidoInstalar.prompt();
+    try { await pedidoInstalar.userChoice; } catch (_) {}
+    pedidoInstalar = null; e.currentTarget.hidden = true; fechar();
+  });
+
+  // A barrinha: só no navegador do celular, e some se a pessoa fechar (fica em "Minha conta").
+  let escondida = false; try { escondida = localStorage.getItem(SEM_BARRA) === '1'; } catch (_) {}
+  const topo = document.querySelector('.top');
+  if (INSTALADO || escondida || !(IOS || ANDROID) || !topo) return;
+  const barra = document.createElement('div'); barra.className = 'ti-barra';
+  barra.innerHTML = `<button class="abre" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v6"/><path d="m9 10 3 3 3-3"/><path d="M10.5 18h3"/></svg>Colocar o DinDin na tela inicial<span class="seta" aria-hidden="true">›</span></button><button class="x" type="button" aria-label="Esconder esta dica">×</button>`;
+  barra.querySelector('.abre').addEventListener('click', abrir);
+  barra.querySelector('.x').addEventListener('click', () => {
+    barra.remove();
+    try { localStorage.setItem(SEM_BARRA, '1'); } catch (_) {}
+  });
+  topo.after(barra);
 })();

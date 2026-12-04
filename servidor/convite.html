@@ -6,6 +6,8 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#006A2F">
 <title>DinDin Pessoal</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icone.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap">
@@ -28,6 +30,8 @@ button{font:inherit;font-weight:700;font-size:16px;height:52px;border:0;border-r
 button:active{transform:scale(.98)}
 .aviso{margin:0;padding:10px 12px;border-radius:12px;background:#FCE4E0;color:#B42D20;font-size:14px}
 main>.aviso{width:100%}
+p.nota{margin:-6px 0 0;color:rgba(255,255,255,.85);font-size:13.5px;text-align:center;line-height:1.45}
+p.nota[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -47,6 +51,7 @@ main>.aviso{width:100%}
     <input id="senha2" name="senha2" type="password" autocomplete="new-password" required minlength="8">
     <button type="submit">Criar meu DinDin</button>
   </form>
+  <p class="nota" {{FORM}}>Abra este link no <b>Safari</b> (iPhone) ou no <b>Chrome</b> (Android). Depois de entrar, o próprio DinDin mostra como colocá-lo na tela inicial do celular.</p>
 </main>
 <script>
 (()=>{const f=document.getElementById('f'); if(f.hidden) return;
