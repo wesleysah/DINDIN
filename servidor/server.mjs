@@ -333,6 +333,12 @@ const servidor = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const rota = url.pathname;
   try {
+    // Endereço principal (DINDIN_DOMINIO): quem abre o site por outro endereço (ex.: o antigo) vai para ele.
+    const principal = (process.env.DINDIN_DOMINIO || '').trim().toLowerCase();
+    const host = hostDe(req).toLowerCase().replace(/:\d+$/, '');
+    if (principal && host && host !== principal && !local(req) && (req.method === 'GET' || req.method === 'HEAD')) {
+      return envia(res, 301, '', { Location: `https://${principal}${req.url}`, 'Cache-Control': 'public, max-age=3600' });
+    }
     if (rota === '/robots.txt') return envia(res, 200, 'User-agent: *\nDisallow: /\n', { 'Content-Type': 'text/plain' });
     if (rota === '/manifest.webmanifest') return envia(res, 200, MANIFESTO, { 'Content-Type': 'application/manifest+json; charset=utf-8', 'Cache-Control': 'public, max-age=86400' });
     if (rota === '/icone.jpg' && ICONE) return envia(res, 200, ICONE, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400' });
