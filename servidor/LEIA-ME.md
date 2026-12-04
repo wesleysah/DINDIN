@@ -34,6 +34,7 @@ Na página de entrar tem "Esqueci minha senha". A pessoa digita o e-mail e receb
 | `SMTP_PASS` | A senha dessa caixa de e-mail. |
 | `SMTP_FROM` | Opcional. Remetente. Padrão: o mesmo de `SMTP_USER`. |
 | `DINDIN_DADOS` | Opcional. Pasta dos dados. Padrão: `~/dindin-dados`, fora do site. |
+| `DINDIN_DOMINIO` | Opcional. Endereço principal, sem `https://` (hoje `dindinpessoal.com.br`). Qualquer outro endereço do site leva para ele. |
 | `PORT` | A Hostinger define sozinha. |
 
 ## Onde ficam os dados
