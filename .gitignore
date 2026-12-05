@@ -58,3 +58,4 @@ next-env.d.ts
 # Exportação original (duplicada do código desta pasta)
 /DinDin-Pessoal-Arquivos.zip
 __pycache__/
+material-motion/*.zip

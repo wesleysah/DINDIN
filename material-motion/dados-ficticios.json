@@ -1,0 +1,2016 @@
+{
+ "lanc": {
+  "p0014": {
+   "categoria": "cartao",
+   "criadoEm": 1790000000000,
+   "data": "2026-06-07",
+   "descricao": "Notebook novo",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 64990,
+   "valorBaixado": 0,
+   "grupo": "gNOTE01",
+   "parcela": 1,
+   "total": 10
+  },
+  "p0015": {
+   "categoria": "cartao",
+   "criadoEm": 1790000000000,
+   "data": "2026-07-07",
+   "descricao": "Notebook novo",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 64990,
+   "valorBaixado": 0,
+   "grupo": "gNOTE01",
+   "parcela": 2,
+   "total": 10
+  },
+  "p0016": {
+   "categoria": "cartao",
+   "criadoEm": 1790000000000,
+   "data": "2026-08-07",
+   "descricao": "Notebook novo",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 64990,
+   "valorBaixado": 0,
+   "grupo": "gNOTE01",
+   "parcela": 3,
+   "total": 10
+  },
+  "p0017": {
+   "categoria": "cartao",
+   "criadoEm": 1790000000000,
+   "data": "2026-09-07",
+   "descricao": "Notebook novo",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 64990,
+   "valorBaixado": 0,
+   "grupo": "gNOTE01",
+   "parcela": 4,
+   "total": 10
+  },
+  "p0018": {
+   "categoria": "cartao",
+   "criadoEm": 1790000000000,
+   "data": "2026-10-07",
+   "descricao": "Notebook novo",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 64990,
+   "valorBaixado": 0,
+   "grupo": "gNOTE01",
+   "parcela": 5,
+   "total": 10
+  },
+  "p0019": {
+   "categoria": "cartao",
+   "criadoEm": 1790000000000,
+   "data": "2026-11-07",
+   "descricao": "Notebook novo",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 64990,
+   "valorBaixado": 0,
+   "grupo": "gNOTE01",
+   "parcela": 6,
+   "total": 10
+  },
+  "p0020": {
+   "categoria": "cartao",
+   "criadoEm": 1790000000000,
+   "data": "2026-12-07",
+   "descricao": "Notebook novo",
+   "obs": "",
+   "status": false,
+   "tipo": "despesa",
+   "valor": 64990,
+   "valorBaixado": 0,
+   "grupo": "gNOTE01",
+   "parcela": 7,
+   "total": 10
+  },
+  "p0021": {
+   "categoria": "cartao",
+   "criadoEm": 1790000000000,
+   "data": "2027-01-07",
+   "descricao": "Notebook novo",
+   "obs": "",
+   "status": false,
+   "tipo": "despesa",
+   "valor": 64990,
+   "valorBaixado": 0,
+   "grupo": "gNOTE01",
+   "parcela": 8,
+   "total": 10
+  },
+  "p0022": {
+   "categoria": "cartao",
+   "criadoEm": 1790000000000,
+   "data": "2027-02-07",
+   "descricao": "Notebook novo",
+   "obs": "",
+   "status": false,
+   "tipo": "despesa",
+   "valor": 64990,
+   "valorBaixado": 0,
+   "grupo": "gNOTE01",
+   "parcela": 9,
+   "total": 10
+  },
+  "p0023": {
+   "categoria": "cartao",
+   "criadoEm": 1790000000000,
+   "data": "2027-03-07",
+   "descricao": "Notebook novo",
+   "obs": "",
+   "status": false,
+   "tipo": "despesa",
+   "valor": 64990,
+   "valorBaixado": 0,
+   "grupo": "gNOTE01",
+   "parcela": 10,
+   "total": 10
+  },
+  "d0024": {
+   "categoria": "freela",
+   "criadoEm": 1790000000000,
+   "data": "2026-01-02",
+   "descricao": "Logo Barbearia Norte",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 80000
+  },
+  "d0025": {
+   "categoria": "rendimentos",
+   "criadoEm": 1790000000000,
+   "data": "2026-01-28",
+   "descricao": "Rendimento poupança",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 4514
+  },
+  "d0026": {
+   "categoria": "freela",
+   "criadoEm": 1790000000000,
+   "data": "2026-02-23",
+   "descricao": "Logo Barbearia Norte",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 150000
+  },
+  "d0027": {
+   "categoria": "rendimentos",
+   "criadoEm": 1790000000000,
+   "data": "2026-02-28",
+   "descricao": "Rendimento poupança",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 5690
+  },
+  "d0028": {
+   "categoria": "freela",
+   "criadoEm": 1790000000000,
+   "data": "2026-03-02",
+   "descricao": "Site Studio Lumi",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 60000
+  },
+  "d0029": {
+   "categoria": "produtos",
+   "criadoEm": 1790000000000,
+   "data": "2026-03-28",
+   "descricao": "Venda de templates",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 32000
+  },
+  "d0030": {
+   "categoria": "rendimentos",
+   "criadoEm": 1790000000000,
+   "data": "2026-03-28",
+   "descricao": "Rendimento poupança",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 5726
+  },
+  "d0031": {
+   "categoria": "extra",
+   "criadoEm": 1790000000000,
+   "data": "2026-04-24",
+   "descricao": "Banner Feira Livre",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 220000
+  },
+  "d0032": {
+   "categoria": "extra",
+   "criadoEm": 1790000000000,
+   "data": "2026-04-15",
+   "descricao": "Cardápio Bistrô 21",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 120000
+  },
+  "d0033": {
+   "categoria": "rendimentos",
+   "criadoEm": 1790000000000,
+   "data": "2026-04-28",
+   "descricao": "Rendimento poupança",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 4690
+  },
+  "d0034": {
+   "categoria": "extra",
+   "criadoEm": 1790000000000,
+   "data": "2026-05-26",
+   "descricao": "Site Advocacia Lima",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 60000
+  },
+  "d0035": {
+   "categoria": "rendimentos",
+   "criadoEm": 1790000000000,
+   "data": "2026-05-28",
+   "descricao": "Rendimento poupança",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 5152
+  },
+  "d0036": {
+   "categoria": "freela",
+   "criadoEm": 1790000000000,
+   "data": "2026-06-06",
+   "descricao": "Cardápio Bistrô 21",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 80000
+  },
+  "d0037": {
+   "categoria": "freela",
+   "criadoEm": 1790000000000,
+   "data": "2026-06-04",
+   "descricao": "Rótulo Mel do Sertão",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 45000
+  },
+  "d0038": {
+   "categoria": "rendimentos",
+   "criadoEm": 1790000000000,
+   "data": "2026-06-28",
+   "descricao": "Rendimento poupança",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 6512
+  },
+  "d0039": {
+   "categoria": "freela",
+   "criadoEm": 1790000000000,
+   "data": "2026-07-27",
+   "descricao": "Logo Sabor da Terra",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 220000
+  },
+  "d0040": {
+   "categoria": "freela",
+   "criadoEm": 1790000000000,
+   "data": "2026-07-19",
+   "descricao": "Site Studio Lumi",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 120000
+  },
+  "d0041": {
+   "categoria": "produtos",
+   "criadoEm": 1790000000000,
+   "data": "2026-07-28",
+   "descricao": "Venda de templates",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 32000
+  },
+  "d0042": {
+   "categoria": "rendimentos",
+   "criadoEm": 1790000000000,
+   "data": "2026-07-28",
+   "descricao": "Rendimento poupança",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 4738
+  },
+  "d0043": {
+   "categoria": "freela",
+   "criadoEm": 1790000000000,
+   "data": "2026-08-20",
+   "descricao": "Cardápio Bistrô 21",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 220000
+  },
+  "d0044": {
+   "categoria": "freela",
+   "criadoEm": 1790000000000,
+   "data": "2026-08-03",
+   "descricao": "Banner Feira Livre",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 60000
+  },
+  "d0045": {
+   "categoria": "rendimentos",
+   "criadoEm": 1790000000000,
+   "data": "2026-08-28",
+   "descricao": "Rendimento poupança",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 6953
+  },
+  "d0046": {
+   "categoria": "freela",
+   "criadoEm": 1790000000000,
+   "data": "2026-09-05",
+   "descricao": "Rótulo Mel do Sertão",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 80000
+  },
+  "d0047": {
+   "categoria": "freela",
+   "criadoEm": 1790000000000,
+   "data": "2026-09-22",
+   "descricao": "Embalagem Doce Mel",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 80000
+  },
+  "d0048": {
+   "categoria": "rendimentos",
+   "criadoEm": 1790000000000,
+   "data": "2026-09-28",
+   "descricao": "Rendimento poupança",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 4985
+  },
+  "d0049": {
+   "categoria": "extra",
+   "criadoEm": 1790000000000,
+   "data": "2026-10-23",
+   "descricao": "Posts Ótica Visão",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 220000
+  },
+  "d0050": {
+   "categoria": "extra",
+   "criadoEm": 1790000000000,
+   "data": "2026-10-22",
+   "descricao": "Site Studio Lumi",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 150000
+  },
+  "d0051": {
+   "categoria": "rendimentos",
+   "criadoEm": 1790000000000,
+   "data": "2026-10-28",
+   "descricao": "Rendimento poupança",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 4348
+  },
+  "d0052": {
+   "categoria": "freela",
+   "criadoEm": 1790000000000,
+   "data": "2026-11-07",
+   "descricao": "Vídeo Pet Amigo",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 120000
+  },
+  "d0053": {
+   "categoria": "freela",
+   "criadoEm": 1790000000000,
+   "data": "2026-11-22",
+   "descricao": "Logo Barbearia Norte",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 150000
+  },
+  "d0054": {
+   "categoria": "produtos",
+   "criadoEm": 1790000000000,
+   "data": "2026-11-28",
+   "descricao": "Venda de templates",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 32000
+  },
+  "d0055": {
+   "categoria": "rendimentos",
+   "criadoEm": 1790000000000,
+   "data": "2026-11-28",
+   "descricao": "Rendimento poupança",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 4838
+  },
+  "d0056": {
+   "categoria": "rendimentos",
+   "criadoEm": 1790000000000,
+   "data": "2026-12-28",
+   "descricao": "Rendimento poupança",
+   "obs": "",
+   "status": true,
+   "tipo": "receita",
+   "valor": 6430
+  },
+  "d0057": {
+   "categoria": "alimentacao",
+   "criadoEm": 1790000000000,
+   "data": "2026-01-09",
+   "descricao": "Supermercado",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 72931
+  },
+  "d0058": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-01-15",
+   "descricao": "Energia",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 20012
+  },
+  "d0059": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-01-16",
+   "descricao": "Água",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 6232
+  },
+  "d0060": {
+   "categoria": "transporte",
+   "criadoEm": 1790000000000,
+   "data": "2026-01-11",
+   "descricao": "Combustível",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 34784
+  },
+  "d0061": {
+   "categoria": "saude",
+   "criadoEm": 1790000000000,
+   "data": "2026-01-19",
+   "descricao": "Farmácia",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 9672
+  },
+  "d0062": {
+   "categoria": "lazer",
+   "criadoEm": 1790000000000,
+   "data": "2026-01-24",
+   "descricao": "Restaurante",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 21205
+  },
+  "d0063": {
+   "categoria": "cartao",
+   "criadoEm": 1790000000000,
+   "data": "2026-01-26",
+   "descricao": "Cartão de crédito",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 70631
+  },
+  "d0064": {
+   "categoria": "alimentacao",
+   "criadoEm": 1790000000000,
+   "data": "2026-02-09",
+   "descricao": "Supermercado",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 64980
+  },
+  "d0065": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-02-15",
+   "descricao": "Energia",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 24847
+  },
+  "d0066": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-02-16",
+   "descricao": "Água",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 8250
+  },
+  "d0067": {
+   "categoria": "transporte",
+   "criadoEm": 1790000000000,
+   "data": "2026-02-11",
+   "descricao": "Combustível",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 24000
+  },
+  "d0068": {
+   "categoria": "saude",
+   "criadoEm": 1790000000000,
+   "data": "2026-02-19",
+   "descricao": "Farmácia",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 5396
+  },
+  "d0069": {
+   "categoria": "lazer",
+   "criadoEm": 1790000000000,
+   "data": "2026-02-24",
+   "descricao": "Restaurante",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 21665
+  },
+  "d0070": {
+   "categoria": "cartao",
+   "criadoEm": 1790000000000,
+   "data": "2026-02-26",
+   "descricao": "Cartão de crédito",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 86949
+  },
+  "d0071": {
+   "categoria": "educacao",
+   "criadoEm": 1790000000000,
+   "data": "2026-02-12",
+   "descricao": "Curso de motion",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 39700
+  },
+  "d0072": {
+   "categoria": "alimentacao",
+   "criadoEm": 1790000000000,
+   "data": "2026-03-09",
+   "descricao": "Supermercado",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 71422
+  },
+  "d0073": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-03-15",
+   "descricao": "Energia",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 20284
+  },
+  "d0074": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-03-16",
+   "descricao": "Água",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 8042
+  },
+  "d0075": {
+   "categoria": "transporte",
+   "criadoEm": 1790000000000,
+   "data": "2026-03-11",
+   "descricao": "Combustível",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 27068
+  },
+  "d0076": {
+   "categoria": "saude",
+   "criadoEm": 1790000000000,
+   "data": "2026-03-19",
+   "descricao": "Farmácia",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 13973
+  },
+  "d0077": {
+   "categoria": "lazer",
+   "criadoEm": 1790000000000,
+   "data": "2026-03-24",
+   "descricao": "Restaurante",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 11352
+  },
+  "d0078": {
+   "categoria": "cartao",
+   "criadoEm": 1790000000000,
+   "data": "2026-03-26",
+   "descricao": "Cartão de crédito",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 84676
+  },
+  "d0079": {
+   "categoria": "alimentacao",
+   "criadoEm": 1790000000000,
+   "data": "2026-04-09",
+   "descricao": "Supermercado",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 71650
+  },
+  "d0080": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-04-15",
+   "descricao": "Energia",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 24611
+  },
+  "d0081": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-04-16",
+   "descricao": "Água",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 6535
+  },
+  "d0082": {
+   "categoria": "transporte",
+   "criadoEm": 1790000000000,
+   "data": "2026-04-11",
+   "descricao": "Combustível",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 24240
+  },
+  "d0083": {
+   "categoria": "saude",
+   "criadoEm": 1790000000000,
+   "data": "2026-04-19",
+   "descricao": "Farmácia",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 10805
+  },
+  "d0084": {
+   "categoria": "lazer",
+   "criadoEm": 1790000000000,
+   "data": "2026-04-24",
+   "descricao": "Restaurante",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 19139
+  },
+  "d0085": {
+   "categoria": "cartao",
+   "criadoEm": 1790000000000,
+   "data": "2026-04-26",
+   "descricao": "Cartão de crédito",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 79238
+  },
+  "d0086": {
+   "categoria": "impostos",
+   "criadoEm": 1790000000000,
+   "data": "2026-04-18",
+   "descricao": "IPVA",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 124055
+  },
+  "d0087": {
+   "categoria": "alimentacao",
+   "criadoEm": 1790000000000,
+   "data": "2026-05-09",
+   "descricao": "Supermercado",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 67493
+  },
+  "d0088": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-05-15",
+   "descricao": "Energia",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 20680
+  },
+  "d0089": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-05-16",
+   "descricao": "Água",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 6880
+  },
+  "d0090": {
+   "categoria": "transporte",
+   "criadoEm": 1790000000000,
+   "data": "2026-05-11",
+   "descricao": "Combustível",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 29745
+  },
+  "d0091": {
+   "categoria": "saude",
+   "criadoEm": 1790000000000,
+   "data": "2026-05-19",
+   "descricao": "Farmácia",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 13424
+  },
+  "d0092": {
+   "categoria": "lazer",
+   "criadoEm": 1790000000000,
+   "data": "2026-05-24",
+   "descricao": "Restaurante",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 20565
+  },
+  "d0093": {
+   "categoria": "cartao",
+   "criadoEm": 1790000000000,
+   "data": "2026-05-26",
+   "descricao": "Cartão de crédito",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 65728
+  },
+  "d0094": {
+   "categoria": "alimentacao",
+   "criadoEm": 1790000000000,
+   "data": "2026-06-09",
+   "descricao": "Supermercado",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 75004
+  },
+  "d0095": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-06-15",
+   "descricao": "Energia",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 23509
+  },
+  "d0096": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-06-16",
+   "descricao": "Água",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 8690
+  },
+  "d0097": {
+   "categoria": "transporte",
+   "criadoEm": 1790000000000,
+   "data": "2026-06-11",
+   "descricao": "Combustível",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 26762
+  },
+  "d0098": {
+   "categoria": "saude",
+   "criadoEm": 1790000000000,
+   "data": "2026-06-19",
+   "descricao": "Farmácia",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 6935
+  },
+  "d0099": {
+   "categoria": "lazer",
+   "criadoEm": 1790000000000,
+   "data": "2026-06-24",
+   "descricao": "Restaurante",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 11689
+  },
+  "d0100": {
+   "categoria": "cartao",
+   "criadoEm": 1790000000000,
+   "data": "2026-06-26",
+   "descricao": "Cartão de crédito",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 60162
+  },
+  "d0101": {
+   "categoria": "alimentacao",
+   "criadoEm": 1790000000000,
+   "data": "2026-07-09",
+   "descricao": "Supermercado",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 70774
+  },
+  "d0102": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-07-15",
+   "descricao": "Energia",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 23197
+  },
+  "d0103": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-07-16",
+   "descricao": "Água",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 9402
+  },
+  "d0104": {
+   "categoria": "transporte",
+   "criadoEm": 1790000000000,
+   "data": "2026-07-11",
+   "descricao": "Combustível",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 32667
+  },
+  "d0105": {
+   "categoria": "saude",
+   "criadoEm": 1790000000000,
+   "data": "2026-07-19",
+   "descricao": "Farmácia",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 9077
+  },
+  "d0106": {
+   "categoria": "lazer",
+   "criadoEm": 1790000000000,
+   "data": "2026-07-24",
+   "descricao": "Restaurante",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 10809
+  },
+  "d0107": {
+   "categoria": "cartao",
+   "criadoEm": 1790000000000,
+   "data": "2026-07-26",
+   "descricao": "Cartão de crédito",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 91265
+  },
+  "d0108": {
+   "categoria": "alimentacao",
+   "criadoEm": 1790000000000,
+   "data": "2026-08-09",
+   "descricao": "Supermercado",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 73883
+  },
+  "d0109": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-08-15",
+   "descricao": "Energia",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 21077
+  },
+  "d0110": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-08-16",
+   "descricao": "Água",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 6696
+  },
+  "d0111": {
+   "categoria": "transporte",
+   "criadoEm": 1790000000000,
+   "data": "2026-08-11",
+   "descricao": "Combustível",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 27235
+  },
+  "d0112": {
+   "categoria": "saude",
+   "criadoEm": 1790000000000,
+   "data": "2026-08-19",
+   "descricao": "Farmácia",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 5615
+  },
+  "d0113": {
+   "categoria": "lazer",
+   "criadoEm": 1790000000000,
+   "data": "2026-08-24",
+   "descricao": "Restaurante",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 25209
+  },
+  "d0114": {
+   "categoria": "cartao",
+   "criadoEm": 1790000000000,
+   "data": "2026-08-26",
+   "descricao": "Cartão de crédito",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 106122
+  },
+  "d0115": {
+   "categoria": "educacao",
+   "criadoEm": 1790000000000,
+   "data": "2026-08-12",
+   "descricao": "Curso de motion",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 39700
+  },
+  "d0116": {
+   "categoria": "alimentacao",
+   "criadoEm": 1790000000000,
+   "data": "2026-09-09",
+   "descricao": "Supermercado",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 75881
+  },
+  "d0117": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-09-15",
+   "descricao": "Energia",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 21989
+  },
+  "d0118": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-09-16",
+   "descricao": "Água",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 7710
+  },
+  "d0119": {
+   "categoria": "transporte",
+   "criadoEm": 1790000000000,
+   "data": "2026-09-11",
+   "descricao": "Combustível",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 23566
+  },
+  "d0120": {
+   "categoria": "saude",
+   "criadoEm": 1790000000000,
+   "data": "2026-09-19",
+   "descricao": "Farmácia",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 7630
+  },
+  "d0121": {
+   "categoria": "lazer",
+   "criadoEm": 1790000000000,
+   "data": "2026-09-24",
+   "descricao": "Restaurante",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 25750
+  },
+  "d0122": {
+   "categoria": "cartao",
+   "criadoEm": 1790000000000,
+   "data": "2026-09-26",
+   "descricao": "Cartão de crédito",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 100339
+  },
+  "d0123": {
+   "categoria": "alimentacao",
+   "criadoEm": 1790000000000,
+   "data": "2026-10-09",
+   "descricao": "Supermercado",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 58226
+  },
+  "d0124": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-10-15",
+   "descricao": "Energia",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 18409
+  },
+  "d0125": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-10-16",
+   "descricao": "Água",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 7986
+  },
+  "d0126": {
+   "categoria": "transporte",
+   "criadoEm": 1790000000000,
+   "data": "2026-10-11",
+   "descricao": "Combustível",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 23103
+  },
+  "d0127": {
+   "categoria": "saude",
+   "criadoEm": 1790000000000,
+   "data": "2026-10-19",
+   "descricao": "Farmácia",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 11319
+  },
+  "d0128": {
+   "categoria": "lazer",
+   "criadoEm": 1790000000000,
+   "data": "2026-10-24",
+   "descricao": "Restaurante",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 22872
+  },
+  "d0129": {
+   "categoria": "cartao",
+   "criadoEm": 1790000000000,
+   "data": "2026-10-26",
+   "descricao": "Cartão de crédito",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 108899
+  },
+  "d0130": {
+   "categoria": "alimentacao",
+   "criadoEm": 1790000000000,
+   "data": "2026-11-09",
+   "descricao": "Supermercado",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 65850
+  },
+  "d0131": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-11-15",
+   "descricao": "Energia",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 17258
+  },
+  "d0132": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-11-16",
+   "descricao": "Água",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 8309
+  },
+  "d0133": {
+   "categoria": "transporte",
+   "criadoEm": 1790000000000,
+   "data": "2026-11-11",
+   "descricao": "Combustível",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 35256
+  },
+  "d0134": {
+   "categoria": "saude",
+   "criadoEm": 1790000000000,
+   "data": "2026-11-19",
+   "descricao": "Farmácia",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 5651
+  },
+  "d0135": {
+   "categoria": "lazer",
+   "criadoEm": 1790000000000,
+   "data": "2026-11-24",
+   "descricao": "Restaurante",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 17970
+  },
+  "d0136": {
+   "categoria": "cartao",
+   "criadoEm": 1790000000000,
+   "data": "2026-11-26",
+   "descricao": "Cartão de crédito",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 90330
+  },
+  "d0137": {
+   "categoria": "alimentacao",
+   "criadoEm": 1790000000000,
+   "data": "2026-12-02",
+   "descricao": "Supermercado",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 41237
+  },
+  "d0138": {
+   "categoria": "transporte",
+   "criadoEm": 1790000000000,
+   "data": "2026-12-03",
+   "descricao": "Combustível",
+   "obs": "",
+   "status": true,
+   "tipo": "despesa",
+   "valor": 18000
+  },
+  "d0139": {
+   "categoria": "freela",
+   "criadoEm": 1790000000000,
+   "data": "2026-12-04",
+   "descricao": "Site Studio Lumi",
+   "obs": "Metade na entrega, metade na publicação",
+   "status": false,
+   "tipo": "receita",
+   "valor": 220000,
+   "valorBaixado": 110000
+  },
+  "d0140": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "data": "2026-12-15",
+   "descricao": "Energia",
+   "obs": "",
+   "status": false,
+   "tipo": "despesa",
+   "valor": 21480
+  },
+  "d0141": {
+   "categoria": "cartao",
+   "criadoEm": 1790000000000,
+   "data": "2026-12-26",
+   "descricao": "Cartão de crédito",
+   "obs": "",
+   "status": false,
+   "tipo": "despesa",
+   "valor": 89040
+  },
+  "d0142": {
+   "categoria": "lazer",
+   "criadoEm": 1790000000000,
+   "data": "2026-12-18",
+   "descricao": "Presentes de Natal",
+   "obs": "",
+   "status": false,
+   "tipo": "despesa",
+   "valor": 65000
+  },
+  "d0143": {
+   "categoria": "freela",
+   "criadoEm": 1790000000000,
+   "data": "2026-12-20",
+   "descricao": "Identidade Vila Verde",
+   "obs": "",
+   "status": false,
+   "tipo": "receita",
+   "valor": 180000
+  },
+  "d0144": {
+   "categoria": "freela",
+   "criadoEm": 1790000000000,
+   "data": "2026-11-21",
+   "descricao": "Cardápio Bistrô 21",
+   "obs": "",
+   "status": false,
+   "tipo": "receita",
+   "valor": 80000
+  }
+ },
+ "fixas": {
+  "fx0001": {
+   "categoria": "clientes",
+   "criadoEm": 1790000000000,
+   "descricao": "Padaria Grão Dourado",
+   "dia": 5,
+   "excecoes": {
+    "2026-01": {
+     "status": true
+    },
+    "2026-02": {
+     "status": true
+    },
+    "2026-03": {
+     "status": true
+    },
+    "2026-04": {
+     "status": true
+    },
+    "2026-05": {
+     "status": true
+    },
+    "2026-06": {
+     "status": true
+    },
+    "2026-07": {
+     "status": true
+    },
+    "2026-08": {
+     "status": true
+    },
+    "2026-09": {
+     "status": true
+    },
+    "2026-10": {
+     "status": true
+    },
+    "2026-11": {
+     "status": true
+    }
+   },
+   "fim": null,
+   "inicio": "2026-01",
+   "obs": "",
+   "tipo": "receita",
+   "valor": 180000
+  },
+  "fx0002": {
+   "categoria": "clientes",
+   "criadoEm": 1790000000000,
+   "descricao": "Clínica Sorriso Leve",
+   "dia": 10,
+   "excecoes": {
+    "2026-01": {
+     "status": true
+    },
+    "2026-02": {
+     "status": true
+    },
+    "2026-03": {
+     "status": true
+    },
+    "2026-04": {
+     "status": true
+    },
+    "2026-05": {
+     "status": true
+    },
+    "2026-06": {
+     "status": true
+    },
+    "2026-07": {
+     "status": true
+    },
+    "2026-08": {
+     "status": true
+    },
+    "2026-09": {
+     "status": true
+    },
+    "2026-10": {
+     "status": true
+    },
+    "2026-11": {
+     "status": true
+    },
+    "2026-12": {
+     "status": false
+    }
+   },
+   "fim": null,
+   "inicio": "2026-01",
+   "obs": "",
+   "tipo": "receita",
+   "valor": 240000
+  },
+  "fx0003": {
+   "categoria": "clientes",
+   "criadoEm": 1790000000000,
+   "descricao": "Academia Ritmo",
+   "dia": 15,
+   "excecoes": {
+    "2026-03": {
+     "status": true
+    },
+    "2026-04": {
+     "status": true
+    },
+    "2026-05": {
+     "status": true
+    },
+    "2026-06": {
+     "status": true
+    },
+    "2026-07": {
+     "status": true
+    },
+    "2026-08": {
+     "status": true
+    },
+    "2026-09": {
+     "status": true
+    },
+    "2026-10": {
+     "status": true
+    },
+    "2026-11": {
+     "status": true
+    }
+   },
+   "fim": null,
+   "inicio": "2026-03",
+   "obs": "",
+   "tipo": "receita",
+   "valor": 150000
+  },
+  "fx0004": {
+   "categoria": "clientes",
+   "criadoEm": 1790000000000,
+   "descricao": "Imobiliária Porto Novo",
+   "dia": 20,
+   "excecoes": {
+    "2026-01": {
+     "status": true
+    },
+    "2026-02": {
+     "status": true
+    },
+    "2026-03": {
+     "status": true
+    },
+    "2026-04": {
+     "status": true
+    },
+    "2026-05": {
+     "status": true
+    },
+    "2026-06": {
+     "status": true
+    },
+    "2026-07": {
+     "status": true
+    },
+    "2026-08": {
+     "status": true
+    },
+    "2026-09": {
+     "status": true
+    },
+    "2026-10": {
+     "status": true
+    }
+   },
+   "fim": null,
+   "inicio": "2026-01",
+   "obs": "",
+   "tipo": "receita",
+   "valor": 320000
+  },
+  "fx0005": {
+   "categoria": "clientes",
+   "criadoEm": 1790000000000,
+   "descricao": "Café Tropeiro",
+   "dia": 25,
+   "excecoes": {
+    "2026-05": {
+     "status": true
+    },
+    "2026-06": {
+     "status": true
+    },
+    "2026-07": {
+     "status": true
+    },
+    "2026-08": {
+     "status": true
+    },
+    "2026-09": {
+     "status": true
+    },
+    "2026-10": {
+     "status": true
+    },
+    "2026-11": {
+     "status": true
+    }
+   },
+   "fim": null,
+   "inicio": "2026-05",
+   "obs": "",
+   "tipo": "receita",
+   "valor": 95000
+  },
+  "fx0006": {
+   "categoria": "moradia",
+   "criadoEm": 1790000000000,
+   "descricao": "Aluguel",
+   "dia": 5,
+   "excecoes": {
+    "2026-01": {
+     "status": true
+    },
+    "2026-02": {
+     "status": true
+    },
+    "2026-03": {
+     "status": true
+    },
+    "2026-04": {
+     "status": true
+    },
+    "2026-05": {
+     "status": true
+    },
+    "2026-06": {
+     "status": true
+    },
+    "2026-07": {
+     "status": true
+    },
+    "2026-08": {
+     "status": true
+    },
+    "2026-09": {
+     "status": true
+    },
+    "2026-10": {
+     "status": true
+    },
+    "2026-11": {
+     "status": true
+    }
+   },
+   "fim": null,
+   "inicio": "2026-01",
+   "obs": "",
+   "tipo": "despesa",
+   "valor": 185000
+  },
+  "fx0007": {
+   "categoria": "servicos",
+   "criadoEm": 1790000000000,
+   "descricao": "Internet fibra",
+   "dia": 10,
+   "excecoes": {
+    "2026-01": {
+     "status": true
+    },
+    "2026-02": {
+     "status": true
+    },
+    "2026-03": {
+     "status": true
+    },
+    "2026-04": {
+     "status": true
+    },
+    "2026-05": {
+     "status": true
+    },
+    "2026-06": {
+     "status": true
+    },
+    "2026-07": {
+     "status": true
+    },
+    "2026-08": {
+     "status": true
+    },
+    "2026-09": {
+     "status": true
+    },
+    "2026-10": {
+     "status": true
+    },
+    "2026-11": {
+     "status": true
+    }
+   },
+   "fim": null,
+   "inicio": "2026-01",
+   "obs": "",
+   "tipo": "despesa",
+   "valor": 11990
+  },
+  "fx0008": {
+   "categoria": "saude",
+   "criadoEm": 1790000000000,
+   "descricao": "Plano de saúde",
+   "dia": 12,
+   "excecoes": {
+    "2026-01": {
+     "status": true
+    },
+    "2026-02": {
+     "status": true
+    },
+    "2026-03": {
+     "status": true
+    },
+    "2026-04": {
+     "status": true
+    },
+    "2026-05": {
+     "status": true
+    },
+    "2026-06": {
+     "status": true
+    },
+    "2026-07": {
+     "status": true
+    },
+    "2026-08": {
+     "status": true
+    },
+    "2026-09": {
+     "status": true
+    },
+    "2026-10": {
+     "status": true
+    },
+    "2026-11": {
+     "status": true
+    }
+   },
+   "fim": null,
+   "inicio": "2026-01",
+   "obs": "",
+   "tipo": "despesa",
+   "valor": 48000
+  },
+  "fx0009": {
+   "categoria": "saude",
+   "criadoEm": 1790000000000,
+   "descricao": "Academia",
+   "dia": 8,
+   "excecoes": {
+    "2026-01": {
+     "status": true
+    },
+    "2026-02": {
+     "status": true
+    },
+    "2026-03": {
+     "status": true
+    },
+    "2026-04": {
+     "status": true
+    },
+    "2026-05": {
+     "status": true
+    },
+    "2026-06": {
+     "status": true
+    },
+    "2026-07": {
+     "status": true
+    },
+    "2026-08": {
+     "status": true
+    },
+    "2026-09": {
+     "status": true
+    },
+    "2026-10": {
+     "status": true
+    },
+    "2026-11": {
+     "status": true
+    }
+   },
+   "fim": null,
+   "inicio": "2026-01",
+   "obs": "",
+   "tipo": "despesa",
+   "valor": 10990
+  },
+  "fx0010": {
+   "categoria": "assinaturas",
+   "criadoEm": 1790000000000,
+   "descricao": "Pacote de design (assinatura)",
+   "dia": 14,
+   "excecoes": {
+    "2026-01": {
+     "status": true
+    },
+    "2026-02": {
+     "status": true
+    },
+    "2026-03": {
+     "status": true
+    },
+    "2026-04": {
+     "status": true
+    },
+    "2026-05": {
+     "status": true
+    },
+    "2026-06": {
+     "status": true
+    },
+    "2026-07": {
+     "status": true
+    },
+    "2026-08": {
+     "status": true
+    },
+    "2026-09": {
+     "status": true
+    },
+    "2026-10": {
+     "status": true
+    },
+    "2026-11": {
+     "status": true
+    }
+   },
+   "fim": null,
+   "inicio": "2026-01",
+   "obs": "",
+   "tipo": "despesa",
+   "valor": 28900
+  },
+  "fx0011": {
+   "categoria": "assinaturas",
+   "criadoEm": 1790000000000,
+   "descricao": "Streaming de música",
+   "dia": 18,
+   "excecoes": {
+    "2026-01": {
+     "status": true
+    },
+    "2026-02": {
+     "status": true
+    },
+    "2026-03": {
+     "status": true
+    },
+    "2026-04": {
+     "status": true
+    },
+    "2026-05": {
+     "status": true
+    },
+    "2026-06": {
+     "status": true
+    },
+    "2026-07": {
+     "status": true
+    },
+    "2026-08": {
+     "status": true
+    },
+    "2026-09": {
+     "status": true
+    },
+    "2026-10": {
+     "status": true
+    },
+    "2026-11": {
+     "status": true
+    }
+   },
+   "fim": null,
+   "inicio": "2026-01",
+   "obs": "",
+   "tipo": "despesa",
+   "valor": 2190
+  },
+  "fx0012": {
+   "categoria": "impostos",
+   "criadoEm": 1790000000000,
+   "descricao": "DAS MEI",
+   "dia": 20,
+   "excecoes": {
+    "2026-01": {
+     "status": true
+    },
+    "2026-02": {
+     "status": true
+    },
+    "2026-03": {
+     "status": true
+    },
+    "2026-04": {
+     "status": true
+    },
+    "2026-05": {
+     "status": true
+    },
+    "2026-06": {
+     "status": true
+    },
+    "2026-07": {
+     "status": true
+    },
+    "2026-08": {
+     "status": true
+    },
+    "2026-09": {
+     "status": true
+    },
+    "2026-10": {
+     "status": true
+    },
+    "2026-11": {
+     "status": true
+    }
+   },
+   "fim": null,
+   "inicio": "2026-01",
+   "obs": "",
+   "tipo": "despesa",
+   "valor": 7659
+  },
+  "fx0013": {
+   "categoria": "servicos",
+   "criadoEm": 1790000000000,
+   "descricao": "Contador",
+   "dia": 22,
+   "excecoes": {
+    "2026-01": {
+     "status": true
+    },
+    "2026-02": {
+     "status": true
+    },
+    "2026-03": {
+     "status": true
+    },
+    "2026-04": {
+     "status": true
+    },
+    "2026-05": {
+     "status": true
+    },
+    "2026-06": {
+     "status": true
+    },
+    "2026-07": {
+     "status": true
+    },
+    "2026-08": {
+     "status": true
+    },
+    "2026-09": {
+     "status": true
+    },
+    "2026-10": {
+     "status": true
+    },
+    "2026-11": {
+     "status": true
+    }
+   },
+   "fim": null,
+   "inicio": "2026-01",
+   "obs": "",
+   "tipo": "despesa",
+   "valor": 35000
+  }
+ },
+ "cats": null,
+ "clientes": {
+  "cl1": {
+   "nome": "Padaria Grão Dourado",
+   "razao": "GRÃO DOURADO PANIFICAÇÃO LTDA",
+   "cnpjs": [
+    {
+     "numero": "12.345.678/0001-90",
+     "rotulo": "Matriz"
+    },
+    {
+     "numero": "12.345.678/0002-71",
+     "rotulo": "Loja Centro"
+    }
+   ],
+   "obs": "Contato: Marta (financeiro)",
+   "criadoEm": 1790000000000
+  },
+  "cl2": {
+   "nome": "Clínica Sorriso Leve",
+   "razao": "SORRISO LEVE ODONTOLOGIA LTDA",
+   "cnpjs": [
+    {
+     "numero": "23.456.789/0001-01",
+     "rotulo": ""
+    }
+   ],
+   "obs": "",
+   "criadoEm": 1790000000000
+  },
+  "cl3": {
+   "nome": "Academia Ritmo",
+   "razao": "RITMO FITNESS EIRELI",
+   "cnpjs": [
+    {
+     "numero": "34.567.890/0001-12",
+     "rotulo": ""
+    }
+   ],
+   "obs": "Paga por Pix",
+   "criadoEm": 1790000000000
+  },
+  "cl4": {
+   "nome": "Imobiliária Porto Novo",
+   "razao": "PORTO NOVO EMPREENDIMENTOS IMOBILIÁRIOS LTDA",
+   "cnpjs": [
+    {
+     "numero": "45.678.901/0001-23",
+     "rotulo": ""
+    }
+   ],
+   "obs": "Boleto todo dia 20",
+   "criadoEm": 1790000000000
+  },
+  "cl5": {
+   "nome": "Café Tropeiro",
+   "razao": "CAFÉ TROPEIRO COMÉRCIO DE ALIMENTOS ME",
+   "cnpjs": [
+    {
+     "numero": "56.789.012/0001-34",
+     "rotulo": ""
+    }
+   ],
+   "obs": "",
+   "criadoEm": 1790000000000
+  },
+  "cl6": {
+   "nome": "Studio Lumi",
+   "razao": "LUMI FOTOGRAFIA LTDA",
+   "cnpjs": [
+    {
+     "numero": "67.890.123/0001-45",
+     "rotulo": ""
+    }
+   ],
+   "obs": "Projeto do site em andamento",
+   "criadoEm": 1790000000000
+  }
+ }
+}
